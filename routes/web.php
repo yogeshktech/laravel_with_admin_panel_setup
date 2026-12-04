@@ -38,6 +38,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Brands
         Route::get('/Brands', [BrandsController::class, 'AllBrands'])->name('brands');
         Route::get('/Add-brands', [BrandsController::class, 'BrandCreate'])->name('addbrands');
+        Route::post('/brands/store', [BrandsController::class, 'BrandStore'])->name('brands.store');
+        // Route::put('/brand/edit/{slug}', [BrandsController::class, 'BrandEdit'])->name('admin.brand.edit');
+        // Edit page open
+        Route::get('/brand/edit/{slug}', [BrandsController::class, 'BrandEdit'])
+            ->name('brand.edit');
+
+        // Update brand
+        Route::put('/brand/update/{slug}', [BrandsController::class, 'BrandUpdate'])
+            ->name('brand.update');
+
+        // Delete brand
+        Route::delete('/brand/delete/{slug}', [BrandsController::class, 'BrandDelete'])
+            ->name('brand.delete');
+    
             
 
         // Category

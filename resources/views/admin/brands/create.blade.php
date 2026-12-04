@@ -1,73 +1,151 @@
 @extends('admin.layouts.layout')
 
-@section('title', 'Dashboard')
+@section('title', 'Add Brand')
 
 @section('content')
-<div class="main-content-inner">
-    <div class="main-content-wrap">
-        <div class="flex items-center flex-wrap justify-between gap20 mb-27">
-            <h3>Brand infomation</h3>
-            <ul class="breadcrumbs flex items-center flex-wrap justify-start gap10">
-                <li>
-                    <a href="{{route('admin.dashboard')}}">
-                        <div class="text-tiny">Dashboard</div>
-                    </a>
-                </li>
-                <li>
-                    <i class="icon-chevron-right"></i>
-                </li>
-                <li>
-                    <a href="{{route('admin.brands')}}">
-                        <div class="text-tiny">Brands</div>
-                    </a>
-                </li>
-                <li>
-                    <i class="icon-chevron-right"></i>
-                </li>
-                <li>
-                    <div class="text-tiny">New Brand</div>
-                </li>
-            </ul>
-        </div>
-        <!-- new-category -->
-        <div class="wg-box">
-            <form class="form-new-product form-style-1" action="#" method="POST" enctype="multipart/form-data">
-                <fieldset class="name">
-                    <div class="body-title">Brand Name <span class="tf-color-1">*</span></div>
-                    <input class="flex-grow" type="text" placeholder="Brand name" name="name" tabindex="0" value=""
-                        aria-required="true" required="">
-                </fieldset>
-                <fieldset class="name">
-                    <div class="body-title">Brand Slug <span class="tf-color-1">*</span></div>
-                    <input class="flex-grow" type="text" placeholder="Brand Slug" name="slug" tabindex="0" value=""
-                        aria-required="true" required="">
-                </fieldset>
-                <fieldset>
-                    <div class="body-title">Upload images <span class="tf-color-1">*</span>
-                    </div>
-                    <div class="upload-image flex-grow">
-                        <div class="item" id="imgpreview" style="display:none">
-                            <img src="upload-1.html" class="effect8" alt="">
-                        </div>
-                        <div id="upload-file" class="item up-load">
-                            <label class="uploadfile" for="myFile">
-                                <span class="icon">
-                                    <i class="icon-upload-cloud"></i>
-                                </span>
-                                <span class="body-text">Drop your images here or select <span class="tf-color">click to
-                                        browse</span></span>
-                                <input type="file" id="myFile" name="image" accept="image/*">
-                            </label>
-                        </div>
-                    </div>
-                </fieldset>
+    <div class="main-content-inner">
+        <div class="main-content-wrap">
 
-                <div class="bot">
-                    <div></div>
-                    <button class="tf-button w208" type="submit">Save</button>
-                </div>
-            </form>
+            <div class="flex items-center flex-wrap justify-between gap20 mb-27">
+                <h3>Brand Information</h3>
+
+                <ul class="breadcrumbs flex items-center flex-wrap justify-start gap10">
+                    <li>
+                        <a href="{{ route('admin.dashboard') }}">
+                            <div class="text-tiny">Dashboard</div>
+                        </a>
+                    </li>
+                    <li><i class="icon-chevron-right"></i></li>
+                    <li>
+                        <a href="{{ route('admin.brands') }}">
+                            <div class="text-tiny">Brands</div>
+                        </a>
+                    </li>
+                    <li><i class="icon-chevron-right"></i></li>
+                    <li>
+                        <div class="text-tiny">New Brand</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="wg-box">
+
+                <form class="form-new-product form-style-1" action="{{ route('admin.brands.store') }}" method="POST"
+                    enctype="multipart/form-data">
+
+                    @csrf
+
+                    {{-- Brand Name --}}
+                    <fieldset class="name">
+                        <div class="body-title">
+                            Brand Name <span class="tf-color-1">*</span>
+                        </div>
+
+                        <input class="flex-grow" type="text" placeholder="Enter Brand Name" name="brandname"
+                            id="brandname" value="{{ old('brandname') }}" required>
+
+
+                    </fieldset>
+                    @error('brandname')
+                        <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                    {{-- Brand Slug --}}
+                    <fieldset class="name">
+                        <div class="body-title">
+                            Brand Slug <span class="tf-color-1">*</span>
+                        </div>
+
+                        <input class="flex-grow" type="text" placeholder="Auto Generated Slug" name="brandslug"
+                            id="brandslug" value="{{ old('brandslug') }}" readonly required><br>
+                        @error('brandslug')
+                            <span class="text-danger">{{ $message }}</span>
+                        @enderror
+
+                    </fieldset>
+
+                    {{-- Brand Image --}}
+                    <fieldset>
+                        <div class="body-title">Upload Brand Image</div>
+
+                        <div class="upload-image flex-grow">
+                            <div class="item" id="imgpreview" style="display:none">
+                                <img src="" class="effect8" alt="Brand Preview">
+                            </div>
+
+                            <div id="upload-file" class="item up-load">
+                                <label class="uploadfile" for="myFile">
+                                    <span class="icon">
+                                        <i class="icon-upload-cloud"></i>
+                                    </span>
+
+                                    <span class="body-text">
+                                        Drop your image here or select
+                                        <span class="tf-color">click to browse</span>
+                                    </span>
+
+                                    <input type="file" id="myFile" name="brandimage" accept="image/*">
+                                </label>
+                            </div>
+                        </div>
+
+
+                    </fieldset>
+                    @error('brandimage')
+                        <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                    {{-- Status --}}
+                    <fieldset>
+                        <div class="body-title">Status</div>
+
+                        <select name="status">
+                            <option value="1" {{ old('status', '1') == '1' ? 'selected' : '' }}>Active</option>
+                            <option value="0" {{ old('status') == '0' ? 'selected' : '' }}>Inactive</option>
+                        </select>
+                    </fieldset>
+
+                    {{-- Home Status --}}
+                    <fieldset>
+                        <div class="body-title">Home Status</div>
+
+                        <select name="homestatus">
+                            <option value="1" {{ old('homestatus') == '1' ? 'selected' : '' }}>Show on Home</option>
+                            <option value="0" {{ old('homestatus', '0') == '0' ? 'selected' : '' }}>Hide from Home
+                            </option>
+                        </select>
+                    </fieldset>
+
+                    <div class="bot">
+                        <div></div>
+                        <button class="tf-button w208" type="submit">Save</button>
+                    </div>
+
+                </form>
+            </div>
         </div>
     </div>
-</div>
+
+     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const brandName = document.getElementById('brandname');
+            const brandSlug = document.getElementById('brandslug');
+
+            brandName.addEventListener('input', function() {
+
+                let slug = this.value
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[^a-z0-9\s-]/g, '')
+                    .replace(/\s+/g, '-')
+                    .replace(/-+/g, '-');
+
+                brandSlug.value = slug;
+            });
+
+        });
+    </script>
+@endsection
+
+@section('scripts')
+   
 @endsection
