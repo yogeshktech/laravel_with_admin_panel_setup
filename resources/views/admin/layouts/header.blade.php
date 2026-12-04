@@ -3,8 +3,9 @@
         <div class="header-left">
             <a href="index-2.html">
                 <img class="" id="logo_header_mobile" alt="" src="{{ asset('admin/images/logo/logo.png') }}"
-                    data-light="{{ asset('admin/images/logo/logo.png') }}" data-dark="{{ asset('admin/images/logo/logo.png') }}" data-width="154px"
-                    data-height="52px" data-retina="{{ asset('admin/images/logo/logo.png') }}">
+                    data-light="{{ asset('admin/images/logo/logo.png') }}"
+                    data-dark="{{ asset('admin/images/logo/logo.png') }}" data-width="154px" data-height="52px"
+                    data-retina="{{ asset('admin/images/logo/logo.png') }}">
             </a>
             <div class="button-show-hide">
                 <i class="icon-menu-left"></i>
@@ -220,14 +221,14 @@
                                 <img src="{{ asset('admin/images/avatar/user-1.png') }}" alt="">
                             </span>
                             <span class="flex flex-column">
-                                <span class="body-title mb-2">Kristin Watson</span>
-                                <span class="text-tiny">Admin</span>
+                                <span class="body-title mb-2">{{ Auth::user()->name ?? ''}}</span>
+                                <!-- <span class="text-tiny">Admin</span> -->
                             </span>
                         </span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end has-content" aria-labelledby="dropdownMenuButton3">
                         <li>
-                            <a href="#" class="user-item">
+                            <a href="{{route('admin.settings')}}" class="user-item">
                                 <div class="icon">
                                     <i class="icon-user"></i>
                                 </div>
@@ -260,12 +261,16 @@
                             </a>
                         </li>
                         <li>
-                            <a href="login.html" class="user-item">
-                                <div class="icon">
-                                    <i class="icon-log-out"></i>
-                                </div>
-                                <div class="body-title-2">Log out</div>
-                            </a>
+                            <form action="{{ route('admin.logout') }}" method="POST">
+                                @csrf
+
+                                <button type="submit" class="user-item">
+                                    <div class="icon">
+                                        <i class="icon-log-out"></i>
+                                    </div>
+                                    <div class="body-title-2">Log out</div>
+                                </button>
+                            </form>
                         </li>
                     </ul>
                 </div>
