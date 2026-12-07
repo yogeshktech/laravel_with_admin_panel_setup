@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\BrandsController;
+use App\Http\Controllers\Admin\ColorController;
+use App\Http\Controllers\Admin\SizeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\OrdersController;
 use App\Http\Controllers\Admin\SliderController;
@@ -39,19 +41,25 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/Brands', [BrandsController::class, 'AllBrands'])->name('brands');
         Route::get('/Add-brands', [BrandsController::class, 'BrandCreate'])->name('addbrands');
         Route::post('/brands/store', [BrandsController::class, 'BrandStore'])->name('brands.store');
-        // Route::put('/brand/edit/{slug}', [BrandsController::class, 'BrandEdit'])->name('admin.brand.edit');
-        // Edit page open
-        Route::get('/brand/edit/{slug}', [BrandsController::class, 'BrandEdit'])
-            ->name('brand.edit');
+        Route::get('/brand/edit/{slug}', [BrandsController::class, 'BrandEdit'])->name('brand.edit');
+        Route::put('/brand/update/{slug}', [BrandsController::class, 'BrandUpdate'])->name('brand.update');
+        Route::delete('/brand/delete/{slug}', [BrandsController::class, 'BrandDelete'])->name('brand.delete');
 
-        // Update brand
-        Route::put('/brand/update/{slug}', [BrandsController::class, 'BrandUpdate'])
-            ->name('brand.update');
-
-        // Delete brand
-        Route::delete('/brand/delete/{slug}', [BrandsController::class, 'BrandDelete'])
-            ->name('brand.delete');
-    
+        // Colors
+        Route::get('/Colors', [ColorController::class, 'AllColors'])->name('colors');
+        Route::get('/Add-colors', [ColorController::class, 'ColorCreate'])->name('addcolors');
+        Route::post('/colors/store', [ColorController::class, 'ColorStore'])->name('colors.store');
+        Route::get('/color/edit/{slug}', [ColorController::class, 'ColorEdit'])->name('color.edit');
+        Route::put('/color/update/{slug}', [ColorController::class, 'ColorUpdate'])->name('color.update');
+        Route::delete('/color/delete/{slug}', [ColorController::class, 'ColorDelete'])->name('color.delete');
+            
+        // Sizes
+        Route::get('/Sizes', [SizeController::class, 'AllSizes'])->name('sizes');
+        Route::get('/Add-sizes', [SizeController::class, 'SizeCreate'])->name('addsizes');
+        Route::post('/sizes/store', [SizeController::class, 'SizeStore'])->name('sizes.store');
+        Route::get('/size/edit/{slug}', [SizeController::class, 'SizeEdit'])->name('sizes.edit');
+        Route::put('/size/update/{slug}', [SizeController::class, 'SizeUpdate'])->name('size.update');
+        Route::delete('/size/delete/{slug}', [SizeController::class, 'SizeDelete'])->name('size.delete');
             
 
         // Category
