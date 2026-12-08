@@ -73,4 +73,5 @@ class SizeController extends Controller
         return redirect()->route('admin.sizes')
             ->with('success', 'Size deleted successfully!');
     }
+    
 }

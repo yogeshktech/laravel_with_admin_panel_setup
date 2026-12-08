@@ -218,7 +218,8 @@
                         data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="header-user wg-user">
                             <span class="image">
-                                <img src="{{ asset('admin/images/avatar/user-1.png') }}" alt="">
+                                <img src="{{ Auth::user()?->image ? asset('storage/' . Auth::user()->image) : asset('admin/images/avatar/user-1.png') }}"
+                                    alt="Profile" style="object-fit:cover;">
                             </span>
                             <span class="flex flex-column">
                                 <span class="body-title mb-2">{{ Auth::user()->name ?? ''}}</span>

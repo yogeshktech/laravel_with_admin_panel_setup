@@ -60,11 +60,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/size/edit/{slug}', [SizeController::class, 'SizeEdit'])->name('sizes.edit');
         Route::put('/size/update/{slug}', [SizeController::class, 'SizeUpdate'])->name('size.update');
         Route::delete('/size/delete/{slug}', [SizeController::class, 'SizeDelete'])->name('size.delete');
-            
+
 
         // Category
         Route::get('/Category', [CategoryController::class, 'AllCategory'])->name('category');
         Route::get('/Add-Category', [CategoryController::class, 'CategoryCreate'])->name('addcategory');
+        Route::post('/category/store', [CategoryController::class, 'CategoryStore'])->name('category.store');
+        Route::get('/category/edit/{slug}', [CategoryController::class, 'CategoryEdit'])->name('category.edit');
+        Route::put('/category/update/{slug}', [CategoryController::class, 'CategoryUpdate'])->name('category.update');
+        Route::delete('/category/delete/{slug}', [CategoryController::class, 'CategoryDelete'])->name('category.delete');
             
 
         // Orders
@@ -72,14 +76,22 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/orders/details', [OrdersController::class, 'OrdersDetails'])->name('orders.details');
             
 
-        // Slider
+        // Sliders
         Route::get('/slider', [SliderController::class, 'AllSlide'])->name('slider');
         Route::get('/add/slider', [SliderController::class, 'AddSlide'])->name('add.slide');
+        Route::post('/add/slider/store',[SliderController::class, 'SliderStore'])->name('slider.store');
+        Route::get('/slider/edit/{slug}',[SliderController::class, 'EditSlide'])->name('slider.edit');
+        Route::put('/slider/update/{slug}', [SliderController::class, 'SlideUpdate'])->name('slider.update');
+        Route::delete('/slider/delete/{slug}',[SliderController::class, 'SliderDelete'])->name('slide.delete');
             
 
         // Coupons
         Route::get('/coupons', [CouponController::class, 'AllCoupons'])->name('coupons');
         Route::get('/add/coupon', [CouponController::class, 'AddCoupon'])->name('add.coupon');
+        Route::post('/coupon/store', [CouponController::class, 'CouponStore'])->name('coupon.store');
+        Route::get('/coupon/edit/{id}', [CouponController::class, 'CouponEdit'])->name('coupon.edit');
+        Route::put('/coupon/update/{id}', [CouponController::class, 'CouponUpdate'])->name('coupon.update');
+        Route::delete('/coupon/delete/{id}', [CouponController::class, 'CouponDelete'])->name('coupon.delete');
             
 
         // Users
@@ -88,6 +100,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Settings
         Route::get('/settings', [SettingController::class, 'Settings'])->name('settings');
+        Route::put('/settings/profile', [SettingController::class, 'ProfileUpdate'])->name('settings.profile');
+        Route::put('/settings/password', [SettingController::class, 'PasswordUpdate'])->name('settings.password');
     });
 
 });

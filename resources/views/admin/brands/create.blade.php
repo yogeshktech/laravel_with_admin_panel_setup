@@ -142,6 +142,18 @@
                 brandSlug.value = slug;
             });
 
+            // Preview selected image
+            const fileInput = document.getElementById('myFile');
+            const preview = document.querySelector('#imgpreview img');
+            const previewBox = document.getElementById('imgpreview');
+
+            fileInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    preview.src = URL.createObjectURL(this.files[0]);
+                    previewBox.style.display = 'block';
+                }
+            });
+
         });
     </script>
 @endsection
