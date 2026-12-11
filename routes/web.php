@@ -14,6 +14,10 @@ use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Frontend\IndexController;
+use App\Http\Controllers\Frontend\CartController;
+use App\Http\Controllers\Frontend\ShopController;
+use App\Http\Controllers\Frontend\AccountController;
 
 
 // Public Admin Login Routes
@@ -105,3 +109,32 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 
 });
+
+
+// Frontend Route
+Route::get('/',[IndexController::class, 'index'])->name('index');
+Route::get('/about-us',[IndexController::class, 'Aboutus'])->name('about');
+Route::get('/contact-us',[IndexController::class, 'Contactus'])->name('contact');
+Route::get('/cart',[CartController::class, 'allCart'])->name('cart');
+Route::get('/shop',[ShopController::class, 'allShop'])->name('shop');
+Route::get('/product-details',[ShopController::class, 'productDetails'])->name('details');
+
+Route::get('/privacy-policy',[IndexController::class, 'PrivacyPolicy'])->name('privacy.policy');
+Route::get('/terms-conditions',[IndexController::class, 'TermsConditions'])->name('terms.conditions');
+
+// Cart / Checkout / Wishlist
+Route::get('/checkout',[CartController::class, 'checkout'])->name('checkout');
+Route::get('/order-confirmation',[CartController::class, 'orderConfirmation'])->name('order.confirmation');
+Route::get('/wishlist',[CartController::class, 'wishlist'])->name('wishlist');
+
+// User Auth
+Route::get('/login',[AccountController::class, 'login'])->name('login');
+Route::get('/register',[AccountController::class, 'register'])->name('register');
+
+// User Account
+Route::get('/my-account',[AccountController::class, 'myAccount'])->name('my.account');
+Route::get('/account-address',[AccountController::class, 'accountAddress'])->name('account.address');
+Route::get('/account-details',[AccountController::class, 'accountDetails'])->name('account.details');
+Route::get('/account-orders',[AccountController::class, 'accountOrders'])->name('account.orders');
+Route::get('/account-orders-details',[AccountController::class, 'accountOrderDetails'])->name('account.orders.details');
+Route::get('/account-wishlist',[AccountController::class, 'accountWishlist'])->name('account.wishlist');
