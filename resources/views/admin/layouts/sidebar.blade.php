@@ -1,8 +1,8 @@
 <div class="section-menu-left">
     <div class="box-logo">
         <a href="{{route('admin.dashboard')}}" id="site-logo-inner">
-            <img class="" id="logo_header" alt="" src="{{ asset('admin/images/logo/logo.png') }}" data-light="{{ asset('admin/images/logo/logo.png') }}"
-                data-dark="{{ asset('admin/images/logo/logo.png') }}">
+            <img class="" id="logo_header" alt="" src="{{ $site['logo_url'] }}" data-light="{{ $site['logo_url'] }}"
+                data-dark="{{ $site['logo_url'] }}">
         </a>
         <div class="button-show-hide">
             <i class="icon-menu-left"></i>
@@ -28,11 +28,11 @@
                         <div class="text">Products</div>
                     </a>
                     <ul class="sub-menu">
-                        <!-- <li class="sub-menu-item">
-                            <a href="add-product.html" class="">
+                        <li class="sub-menu-item">
+                            <a href="{{ route('admin.addproducts') }}" class="">
                                 <div class="text">Add Product</div>
                             </a>
-                        </li> -->
+                        </li>
                         <li class="sub-menu-item">
                             <a href="{{route('admin.products')}}" class="">
                                 <div class="text">All Products</div>
@@ -47,7 +47,7 @@
                     </a>
                     <ul class="sub-menu">
                         <!-- <li class="sub-menu-item">
-                            <a href="add-brand.html" class="">
+                            <a href="{{ route('admin.addbrands') }}" class="">
                                 <div class="text">New Brand</div>
                             </a>
                         </li> -->
@@ -91,7 +91,7 @@
                     </a>
                     <ul class="sub-menu">
                         <!-- <li class="sub-menu-item">
-                            <a href="add-category.html" class="">
+                            <a href="{{ route('admin.addcategory') }}" class="">
                                 <div class="text">New Category</div>
                             </a>
                         </li> -->
@@ -142,9 +142,33 @@
                 </li>
 
                 <li class="menu-item">
+                    <a href="{{route('admin.enquiries')}}" class="">
+                        <div class="icon"><i class="icon-mail"></i></div>
+                        <div class="text">Enquiries
+                            @php $newEnquiries = \App\Models\ContactMessage::where('is_read', false)->count(); @endphp
+                            @if ($newEnquiries)<span class="badge bg-danger ms-1">{{ $newEnquiries }}</span>@endif
+                        </div>
+                    </a>
+                </li>
+
+                <li class="menu-item">
+                    <a href="{{route('admin.pages')}}" class="">
+                        <div class="icon"><i class="icon-file-text"></i></div>
+                        <div class="text">Pages</div>
+                    </a>
+                </li>
+
+                <li class="menu-item">
+                    <a href="{{route('admin.site.settings')}}" class="">
+                        <div class="icon"><i class="icon-globe"></i></div>
+                        <div class="text">Site Settings</div>
+                    </a>
+                </li>
+
+                <li class="menu-item">
                     <a href="{{route('admin.settings')}}" class="">
                         <div class="icon"><i class="icon-settings"></i></div>
-                        <div class="text">Settings</div>
+                        <div class="text">My Profile</div>
                     </a>
                 </li>
             </ul>

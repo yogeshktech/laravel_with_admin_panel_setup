@@ -41,6 +41,34 @@ class Category extends Model
      * $excludeId diya ho to wo category aur uske saare children list me nahi aate
      * (edit ke time category ko khud ke andar ya apne child ke andar daalne se rokne ke liye).
      */
+    public function products()
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    /**
+     * Di gayi category ids + unki saari sub-categories (har level) ki ids.
+     * Product filter me use hota hai: "Wiring Devices" chuno to uske andar ke sab products aayein.
+     */
+    public static function withDescendantIds(array $ids)
+    {
+        $all = self::pluck('parent_id', 'id'); // [id => parent_id], 1 query
+        $result = array_map('intval', $ids);
+        $queue = $result;
+
+        while ($queue) {
+            $parent = array_shift($queue);
+            foreach ($all as $id => $parentId) {
+                if ($parentId == $parent && ! in_array($id, $result)) {
+                    $result[] = $id;
+                    $queue[] = $id;
+                }
+            }
+        }
+
+        return $result;
+    }
+
     public static function tree($excludeId = null)
     {
         $all = self::orderBy('categoryname')->get(); // sirf 1 query

@@ -1,93 +1,159 @@
 @extends('admin.layouts.layout')
 
-@section('title', 'Dashboard')
+@section('title', 'Orders')
+
+@php
+    $money = fn ($v) => \App\Models\Product::money($v);
+    $badge = [
+        'pending' => 'bg-secondary', 'placed' => 'bg-primary', 'confirmed' => 'bg-info', 'shipped' => 'bg-warning',
+        'delivered' => 'bg-success', 'cancelled' => 'bg-danger', 'payment_failed' => 'bg-danger',
+    ];
+@endphp
 
 @section('content')
-<div class="main-content-inner">
-    <div class="main-content-wrap">
-        <div class="flex items-center flex-wrap justify-between gap20 mb-27">
-            <h3>Orders</h3>
-            <ul class="breadcrumbs flex items-center flex-wrap justify-start gap10">
-                <li>
-                    <a href="{{route('admin.dashboard')}}">
-                        <div class="text-tiny">Dashboard</div>
-                    </a>
-                </li>
-                <li>
-                    <i class="icon-chevron-right"></i>
-                </li>
-                <li>
-                    <div class="text-tiny">Orders</div>
-                </li>
-            </ul>
-        </div>
+    <div class="flex items-center flex-wrap justify-between gap20 mb-27">
+        <h3>Orders <span class="text-tiny">({{ $orders->total() }})</span></h3>
+        <ul class="breadcrumbs flex items-center flex-wrap justify-start gap10">
+            <li><a href="{{ route('admin.dashboard') }}"><div class="text-tiny">Dashboard</div></a></li>
+            <li><i class="icon-chevron-right"></i></li>
+            <li><div class="text-tiny">Orders</div></li>
+        </ul>
+    </div>
 
-        <div class="wg-box">
-            <div class="flex items-center justify-between gap10 flex-wrap">
-                <div class="wg-filter flex-grow">
-                    <form class="form-search">
-                        <fieldset class="name">
-                            <input type="text" placeholder="Search here..." class="" name="name" tabindex="2" value=""
-                                aria-required="true" required="">
-                        </fieldset>
-                        <div class="button-submit">
-                            <button class="" type="submit"><i class="icon-search"></i></button>
-                        </div>
-                    </form>
-                </div>
+    <div class="order-stats mb-20">
+        <div class="wg-box"><div class="text-tiny">Total Orders</div><h4>{{ $stats['total'] }}</h4></div>
+        <div class="wg-box"><div class="text-tiny">New (Placed)</div><h4>{{ $stats['placed'] }}</h4></div>
+        <div class="wg-box"><div class="text-tiny">Shipped</div><h4>{{ $stats['shipped'] }}</h4></div>
+        <div class="wg-box"><div class="text-tiny">Paid Revenue</div><h4>{{ $money($stats['revenue']) }}</h4></div>
+    </div>
+
+    <div class="wg-box mb-20">
+        <form method="GET" action="{{ route('admin.orders') }}" class="order-filters">
+            <div class="filter-grid">
+                <fieldset>
+                    <div class="body-title mb-10">Search</div>
+                    <input type="text" name="q" placeholder="Order no, name, email, phone, AWB" value="{{ request('q') }}">
+                </fieldset>
+                <fieldset>
+                    <div class="body-title mb-10">Status</div>
+                    <div class="select">
+                        <select name="status">
+                            <option value="">All</option>
+                            @foreach (\App\Models\Order::STATUSES as $key => $label)
+                                <option value="{{ $key }}" {{ request('status') === $key ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div class="body-title mb-10">Payment Method</div>
+                    <div class="select">
+                        <select name="payment_method">
+                            <option value="">All</option>
+                            <option value="razorpay" {{ request('payment_method') === 'razorpay' ? 'selected' : '' }}>Razorpay</option>
+                            <option value="cod" {{ request('payment_method') === 'cod' ? 'selected' : '' }}>COD</option>
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div class="body-title mb-10">Payment Status</div>
+                    <div class="select">
+                        <select name="payment_status">
+                            <option value="">All</option>
+                            @foreach (['pending', 'paid', 'failed', 'refunded'] as $s)
+                                <option value="{{ $s }}" {{ request('payment_status') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div class="body-title mb-10">From</div>
+                    <input type="date" name="from" value="{{ request('from') }}">
+                </fieldset>
+                <fieldset>
+                    <div class="body-title mb-10">To</div>
+                    <input type="date" name="to" value="{{ request('to') }}">
+                </fieldset>
             </div>
-            <div class="wg-table table-all-user">
-                <div class="table-responsive">
-                    <table class="table table-striped table-bordered">
-                        <thead>
-                            <tr>
-                                <th style="width:70px">OrderNo</th>
-                                <th class="text-center">Name</th>
-                                <th class="text-center">Phone</th>
-                                <th class="text-center">Subtotal</th>
-                                <th class="text-center">Tax</th>
-                                <th class="text-center">Total</th>
+            <div class="flex items-center gap10 mt-20">
+                <button type="submit" class="tf-button style-1"><i class="icon-filter"></i>Apply Filters</button>
+                <a href="{{ route('admin.orders') }}" class="tf-button style-2">Reset</a>
+            </div>
+        </form>
+    </div>
 
-                                <th class="text-center">Status</th>
-                                <th class="text-center">Order Date</th>
-                                <th class="text-center">Total Items</th>
-                                <th class="text-center">Delivered On</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
+    <div class="wg-box">
+        <div class="wg-table table-all-user">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Order No</th>
+                            <th>Customer</th>
+                            <th class="text-center">Phone</th>
+                            <th class="text-center">Items</th>
+                            <th class="text-center">Total</th>
+                            <th class="text-center">Payment</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Shipment</th>
+                            <th class="text-center">Date</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($orders as $order)
                             <tr>
-                                <td class="text-center">1</td>
-                                <td class="text-center">Divyansh Kumar</td>
-                                <td class="text-center">1234567891</td>
-                                <td class="text-center">$172.00</td>
-                                <td class="text-center">$36.12</td>
-                                <td class="text-center">$208.12</td>
-
-                                <td class="text-center">ordered</td>
-                                <td class="text-center">2024-07-11 00:54:14</td>
-                                <td class="text-center">2</td>
-                                <td></td>
+                                <td><a href="{{ route('admin.orders.details', $order->id) }}" class="body-title-2">{{ $order->order_number }}</a></td>
+                                <td>
+                                    {{ $order->billing_address['name'] ?? $order->user?->name }}
+                                    <div class="text-tiny">{{ $order->customer_email }}</div>
+                                </td>
+                                <td class="text-center">{{ $order->customer_phone }}</td>
+                                <td class="text-center">{{ $order->items_count }}</td>
+                                <td class="text-center">{{ $money($order->total) }}</td>
                                 <td class="text-center">
-                                    <a href="{{route('admin.orders.details')}}">
-                                        <div class="list-icon-function view-icon">
-                                            <div class="item eye">
-                                                <i class="icon-eye"></i>
-                                            </div>
-                                        </div>
+                                    {{ $order->payment_method === 'cod' ? 'COD' : 'Razorpay' }}
+                                    <div class="text-tiny">{{ ucfirst($order->payment_status) }}</div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {{ $badge[$order->status] ?? 'bg-secondary' }}">{{ $order->status_label }}</span>
+                                </td>
+                                <td class="text-center">
+                                    @if ($order->awb_code)
+                                        <div class="text-tiny">{{ $order->courier_name }}</div>{{ $order->awb_code }}
+                                    @elseif ($order->shiprocket_order_id)
+                                        <span class="text-tiny">On Shiprocket</span>
+                                    @elseif ($order->shiprocket_error)
+                                        <span class="text-tiny text-danger" title="{{ $order->shiprocket_error }}">Not pushed</span>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                                <td class="text-center">{{ $order->created_at->format('d M Y, h:i A') }}</td>
+                                <td class="text-center">
+                                    <a href="{{ route('admin.orders.details', $order->id) }}" title="View">
+                                        <div class="list-icon-function view-icon"><div class="item eye"><i class="icon-eye"></i></div></div>
                                     </a>
                                 </td>
                             </tr>
-
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="divider"></div>
-            <div class="flex items-center justify-between flex-wrap gap10 wgp-pagination">
-
+                        @empty
+                            <tr><td colspan="10" class="text-center">Koi order nahi mila.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
+        <div class="divider"></div>
+        <div class="flex items-center justify-between flex-wrap gap10 wgp-pagination">
+            {{ $orders->links('pagination::bootstrap-5') }}
+        </div>
     </div>
-</div>
 @endsection
+
+@push('styles')
+    <style>
+        .order-filters .filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+        .order-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+        .badge { font-size: 12px; padding: 5px 10px; }
+    </style>
+@endpush

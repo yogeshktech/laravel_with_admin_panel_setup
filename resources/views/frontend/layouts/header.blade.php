@@ -9,24 +9,24 @@
 
       <div class="logo">
         <a href="{{ route('index') }}">
-          <img src="{{ asset('frontend/assets/images/logo.png') }}" alt="Uomo" class="logo__image d-block" />
+          <img src="{{ $site['logo_url'] }}" alt="{{ $site['site_name'] }}" class="logo__image d-block" />
         </a>
       </div>
 
-      <a href="#" class="header-tools__item header-tools__cart js-open-aside" data-aside="cartDrawer">
+      <a href="{{ route('cart') }}" class="header-tools__item header-tools__cart position-relative">
         <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
           <use href="#icon_cart" />
         </svg>
-        <span class="cart-amount d-block position-absolute js-cart-items-count">3</span>
+        <span class="store-cart-count js-cart-count {{ $cartCount ? '' : 'd-none' }}">{{ $cartCount }}</span>
       </a>
     </div>
 
     <nav
       class="header-mobile__navigation navigation d-flex flex-column w-100 position-absolute top-100 bg-body overflow-auto">
       <div class="container">
-        <form action="#" method="GET" class="search-field position-relative mt-4 mb-3">
+        <form action="{{ route('shop') }}" method="GET" class="search-field position-relative mt-4 mb-3">
           <div class="position-relative">
-            <input class="search-field__input w-100 border rounded-1" type="text" name="search-keyword"
+            <input class="search-field__input w-100 border rounded-1" type="text" name="q" value="{{ request('q') }}"
               placeholder="Search products" />
             <button class="btn-icon search-popup__submit pb-0 me-2" type="submit">
               <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
@@ -52,6 +52,11 @@
             <li class="navigation__item">
               <a href="{{ route('shop') }}" class="navigation__link">Shop</a>
             </li>
+            @foreach ($menuCategories as $category)
+              <li class="navigation__item">
+                <a href="{{ route('shop.category', $category->categoryslug) }}" class="navigation__link">{{ $category->categoryname }}</a>
+              </li>
+            @endforeach
             <li class="navigation__item">
               <a href="{{ route('cart') }}" class="navigation__link">Cart</a>
             </li>
@@ -66,163 +71,159 @@
       </div>
 
       <div class="border-top mt-auto pb-2">
-        <div class="customer-links container mt-4 mb-2 pb-1">
+        <a href="{{ auth()->check() ? route('my.account') : route('login') }}" class="customer-links container mt-4 mb-2 pb-1 d-block text-decoration-none text-dark">
           <svg class="d-inline-block align-middle" width="20" height="20" viewBox="0 0 20 20" fill="none"
             xmlns="http://www.w3.org/2000/svg">
             <use href="#icon_user" />
           </svg>
-          <span class="d-inline-block ms-2 text-uppercase align-middle fw-medium">My Account</span>
-        </div>
+          <span class="d-inline-block ms-2 text-uppercase align-middle fw-medium">{{ auth()->check() ? 'My Account' : 'Login / Register' }}</span>
+        </a>
 
-
-
-        <ul class="container social-links list-unstyled d-flex flex-wrap mb-0">
-          <li>
-            <a href="#" class="footer__social-link d-block ps-0">
-              <svg class="svg-icon svg-icon_facebook" width="9" height="15" viewBox="0 0 9 15"
-                xmlns="http://www.w3.org/2000/svg">
-                <use href="#icon_facebook" />
-              </svg>
-            </a>
-          </li>
-          <li>
-            <a href="#" class="footer__social-link d-block">
-              <svg class="svg-icon svg-icon_twitter" width="14" height="13" viewBox="0 0 14 13"
-                xmlns="http://www.w3.org/2000/svg">
-                <use href="#icon_twitter" />
-              </svg>
-            </a>
-          </li>
-          <li>
-            <a href="#" class="footer__social-link d-block">
-              <svg class="svg-icon svg-icon_instagram" width="14" height="13" viewBox="0 0 14 13"
-                xmlns="http://www.w3.org/2000/svg">
-                <use href="#icon_instagram" />
-              </svg>
-            </a>
-          </li>
-          <li>
-            <a href="#" class="footer__social-link d-block">
-              <svg class="svg-icon svg-icon_youtube" width="16" height="11" viewBox="0 0 16 11"
-                xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M15.0117 1.8584C14.8477 1.20215 14.3281 0.682617 13.6992 0.518555C12.5234 0.19043 7.875 0.19043 7.875 0.19043C7.875 0.19043 3.19922 0.19043 2.02344 0.518555C1.39453 0.682617 0.875 1.20215 0.710938 1.8584C0.382812 3.00684 0.382812 5.46777 0.382812 5.46777C0.382812 5.46777 0.382812 7.90137 0.710938 9.07715C0.875 9.7334 1.39453 10.2256 2.02344 10.3896C3.19922 10.6904 7.875 10.6904 7.875 10.6904C7.875 10.6904 12.5234 10.6904 13.6992 10.3896C14.3281 10.2256 14.8477 9.7334 15.0117 9.07715C15.3398 7.90137 15.3398 5.46777 15.3398 5.46777C15.3398 5.46777 15.3398 3.00684 15.0117 1.8584ZM6.34375 7.68262V3.25293L10.2266 5.46777L6.34375 7.68262Z" />
-              </svg>
-            </a>
-          </li>
-          <li>
-            <a href="#" class="footer__social-link d-block">
-              <svg class="svg-icon svg-icon_pinterest" width="14" height="15" viewBox="0 0 14 15"
-                xmlns="http://www.w3.org/2000/svg">
-                <use href="#icon_pinterest" />
-              </svg>
-            </a>
-          </li>
-        </ul>
+        @if ($site['socials'])
+          <ul class="container social-links list-unstyled d-flex flex-wrap gap-2 mb-0">
+            @foreach ($site['socials'] as $network => $link)
+              <li>
+                <a href="{{ $link }}" target="_blank" rel="noopener" class="footer__social-link d-block" aria-label="{{ ucfirst($network) }}">
+                  <i class="fa fa-{{ $network === 'youtube' ? 'youtube-play' : $network }}"></i>
+                </a>
+              </li>
+            @endforeach
+          </ul>
+        @endif
       </div>
     </nav>
   </div>
 
 
-  <header id="header" class="header header-fullwidth header-transparent-bg">
-    <div class="container">
-      <div class="header-desk header-desk_type_1">
-        <div class="logo">
+  <header id="header" class="header header-store sticky_disabled">
+    {{-- ===== Top bar ===== --}}
+    <div class="store-topbar">
+      <div class="container d-flex justify-content-between align-items-center">
+        <div class="d-flex gap-4">
+          @foreach (['fa-check-circle' => 'topbar_text_1', 'fa-file-text-o' => 'topbar_text_2', 'fa-truck' => 'topbar_text_3'] as $icon => $key)
+            @if ($site[$key])<span><i class="fa {{ $icon }}"></i> {{ $site[$key] }}</span>@endif
+          @endforeach
+        </div>
+        <div class="d-flex gap-4">
+          @if ($site['phone'])<a href="{{ $site['phone_link'] }}"><i class="fa fa-phone"></i> {{ $site['phone'] }}</a>@endif
+          <a href="{{ route('contact') }}"><i class="fa fa-cubes"></i> Bulk Enquiry</a>
+          <a href="{{ route('account.orders') }}">Track Order</a>
+          <a href="{{ route('contact') }}">Help</a>
+        </div>
+      </div>
+    </div>
+
+    {{-- ===== Logo + search + icons ===== --}}
+    <div class="store-mainbar">
+      <div class="container d-flex align-items-center gap-4">
+        <div class="logo flex-shrink-0">
           <a href="{{ route('index') }}">
-            <img src="{{ asset('frontend/assets/images/logo.png') }}" alt="Uomo" class="logo__image d-block" />
+            <img src="{{ $site['logo_url'] }}" alt="{{ $site['site_name'] }}" class="logo__image d-block" />
           </a>
         </div>
 
-        <nav class="navigation">
-          <ul class="navigation__list list-unstyled d-flex">
-            <li class="navigation__item">
-              <a href="{{ route('index') }}" class="navigation__link">Home</a>
-            </li>
-            <li class="navigation__item">
-              <a href="{{ route('shop') }}" class="navigation__link">Shop</a>
-            </li>
-            <li class="navigation__item">
-              <a href="{{ route('cart') }}" class="navigation__link">Cart</a>
-            </li>
-            <li class="navigation__item">
-              <a href="{{ route('about') }}" class="navigation__link">About</a>
-            </li>
-            <li class="navigation__item">
-              <a href="{{ route('contact') }}" class="navigation__link">Contact</a>
-            </li>
-          </ul>
-        </nav>
+        <form action="{{ route('shop') }}" method="GET" class="store-search flex-grow-1 d-flex">
+          <select name="category" class="store-search__cat" aria-label="Category">
+            <option value="">All Categories</option>
+            @foreach ($menuCategories as $category)
+              <option value="{{ $category->categoryslug }}" {{ request('category') === $category->categoryslug ? 'selected' : '' }}>
+                {{ $category->categoryname }}
+              </option>
+            @endforeach
+          </select>
+          <input type="text" name="q" value="{{ request('q') }}" class="store-search__input"
+            placeholder="Search by product name, brand or product code..." />
+          <button type="submit" class="store-search__btn" aria-label="Search">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <use href="#icon_search" />
+            </svg>
+          </button>
+        </form>
 
-        <div class="header-tools d-flex align-items-center">
-          <div class="header-tools__item hover-container">
-            <div class="js-hover__open position-relative">
-              <a class="js-search-popup search-field__actor" href="#">
-                <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <use href="#icon_search" />
-                </svg>
-                <i class="btn-icon btn-close-lg"></i>
+        <div class="store-tools d-flex align-items-center gap-4 flex-shrink-0">
+          @auth
+            <div class="store-account">
+              <a href="{{ route('my.account') }}" class="store-tools__item">
+                <svg width="22" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon_user" /></svg>
+                <span>{{ \Illuminate\Support\Str::limit(strtok(auth()->user()->name, ' '), 10) }}</span>
               </a>
+              <div class="store-account__menu">
+                <a href="{{ route('my.account') }}">My Account</a>
+                <a href="{{ route('account.orders') }}">My Orders</a>
+                <a href="{{ route('account.address') }}">Addresses</a>
+                <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form>
+              </div>
             </div>
-
-            <div class="search-popup js-hidden-content">
-              <form action="#" method="GET" class="search-field container">
-                <p class="text-uppercase text-secondary fw-medium mb-4">What are you looking for?</p>
-                <div class="position-relative">
-                  <input class="search-field__input search-popup__input w-100 fw-medium" type="text"
-                    name="search-keyword" placeholder="Search products" />
-                  <button class="btn-icon search-popup__submit" type="submit">
-                    <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
-                      xmlns="http://www.w3.org/2000/svg">
-                      <use href="#icon_search" />
-                    </svg>
-                  </button>
-                  <button class="btn-icon btn-close-lg search-popup__reset" type="reset"></button>
-                </div>
-
-                <div class="search-popup__results">
-                  <div class="sub-menu search-suggestion">
-                    <h6 class="sub-menu__title fs-base">Quicklinks</h6>
-                    <ul class="sub-menu__list list-unstyled">
-                      <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">New Arrivals</a>
-                      </li>
-                      <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Dresses</a></li>
-                      <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">Accessories</a>
-                      </li>
-                      <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Footwear</a></li>
-                      <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Sweatshirt</a></li>
-                    </ul>
-                  </div>
-
-                  <div class="search-result row row-cols-5"></div>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          <div class="header-tools__item hover-container">
-            <a href="{{ route('login') }}" class="header-tools__item">
-              <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
-                xmlns="http://www.w3.org/2000/svg">
-                <use href="#icon_user" />
-              </svg>
+          @else
+            <a href="{{ route('login') }}" class="store-tools__item">
+              <svg width="22" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon_user" /></svg>
+              <span>Login</span>
             </a>
-          </div>
-
-          <a href="{{ route('wishlist') }}" class="header-tools__item">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <use href="#icon_heart" />
-            </svg>
+          @endauth
+          <a href="{{ route('wishlist') }}" class="store-tools__item position-relative">
+            <svg width="22" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon_heart" /></svg>
+            <span>Wishlist</span>
+            <span class="store-cart-count js-wishlist-count {{ $wishlistCount ? '' : 'd-none' }}">{{ $wishlistCount }}</span>
           </a>
-
-          <a href="{{ route('cart') }}" class="header-tools__item header-tools__cart">
-            <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
-              xmlns="http://www.w3.org/2000/svg">
-              <use href="#icon_cart" />
-            </svg>
-            <span class="cart-amount d-block position-absolute js-cart-items-count">3</span>
+          <a href="{{ route('cart') }}" class="store-tools__item position-relative">
+            <svg width="22" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon_cart" /></svg>
+            <span>Cart</span>
+            <span class="store-cart-count js-cart-count {{ $cartCount ? '' : 'd-none' }}">{{ $cartCount }}</span>
           </a>
         </div>
       </div>
     </div>
+
+    {{-- ===== Navigation + mega menu ===== --}}
+    <nav class="store-nav">
+      <div class="container d-flex align-items-center">
+        <div class="store-mega">
+          <button type="button" class="store-mega__toggle">
+            <i class="fa fa-bars"></i> All Categories <i class="fa fa-angle-down"></i>
+          </button>
+          <div class="store-mega__panel">
+            <ul class="store-mega__mains list-unstyled mb-0">
+              @foreach ($menuCategories as $category)
+                <li class="store-mega__main {{ $loop->first ? 'is-active' : '' }}">
+                  <a href="{{ route('shop.category', $category->categoryslug) }}">
+                    {{ $category->categoryname }} <i class="fa fa-angle-right"></i>
+                  </a>
+                  <div class="store-mega__subs">
+                    <h6 class="mb-3">
+                      <a href="{{ route('shop.category', $category->categoryslug) }}">{{ $category->categoryname }}</a>
+                      <small class="text-secondary">({{ number_format($category->products_total) }} products)</small>
+                    </h6>
+                    @if ($category->menu_children->isNotEmpty())
+                      <ul class="list-unstyled store-mega__sublist">
+                        @foreach ($category->menu_children as $child)
+                          <li>
+                            <a href="{{ route('shop.category', $child->categoryslug) }}">{{ $child->categoryname }}</a>
+                            <span class="text-secondary">{{ $child->products_total }}</span>
+                          </li>
+                        @endforeach
+                      </ul>
+                    @endif
+                    <a href="{{ route('shop.category', $category->categoryslug) }}" class="store-mega__all">
+                      View all {{ $category->categoryname }} &rarr;
+                    </a>
+                  </div>
+                </li>
+              @endforeach
+              <li class="store-mega__main">
+                <a href="{{ route('shop') }}"><strong>Browse all products</strong></a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <ul class="store-nav__links list-unstyled d-flex mb-0">
+          <li><a href="{{ route('index') }}">Home</a></li>
+          @foreach ($menuCategories->take(4) as $category)
+            <li><a href="{{ route('shop.category', $category->categoryslug) }}">{{ $category->categoryname }}</a></li>
+          @endforeach
+          <li><a href="{{ route('shop') }}">All Products</a></li>
+          <li><a href="{{ route('contact') }}">Contact</a></li>
+        </ul>
+      </div>
+    </nav>
   </header>

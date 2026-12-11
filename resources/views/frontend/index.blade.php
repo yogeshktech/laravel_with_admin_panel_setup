@@ -1,1050 +1,217 @@
 @extends('frontend.layouts.layout')
 
+@php
+    // Product carousel ki common settings (theme ka swiper JS isse padhta hai)
+    $carousel = json_encode([
+        'autoplay' => false,
+        'slidesPerView' => 5,
+        'slidesPerGroup' => 1,
+        'spaceBetween' => 16,
+        'loop' => false,
+        'breakpoints' => [
+            '320' => ['slidesPerView' => 2, 'spaceBetween' => 10],
+            '768' => ['slidesPerView' => 3, 'spaceBetween' => 14],
+            '1200' => ['slidesPerView' => 5, 'spaceBetween' => 16],
+        ],
+    ]);
+@endphp
+
 @section('content')
-    <main>
+  <main class="pt-90">
+    <div class="container">
 
-        <section class="swiper-container js-swiper-slider swiper-number-pagination slideshow"
-            data-settings='{
-                "autoplay": {
-                "delay": 5000
-                },
-                "slidesPerView": 1,
-                "effect": "fade",
-                "loop": true
-            }'>
+      {{-- ============ Banner slider (Admin > All Slider) ============ --}}
+      @if ($sliders->isNotEmpty())
+        <section class="store-section pb-3">
+          <div class="swiper-container js-swiper-slider home-banner" data-settings='{{ json_encode([
+              "autoplay" => ["delay" => 5000], "slidesPerView" => 1, "loop" => $sliders->count() > 1,
+              "pagination" => ["el" => ".home-banner .swiper-pagination", "type" => "bullets", "clickable" => true],
+          ]) }}'>
             <div class="swiper-wrapper">
+              @foreach ($sliders as $slide)
+                @php
+                  $slideImg = trim(explode(',', (string) $slide->slideimage)[0]);
+                  $slideSrc = \Illuminate\Support\Str::startsWith($slideImg, 'http') ? $slideImg : asset('storage/' . $slideImg);
+                @endphp
                 <div class="swiper-slide">
-                    <div class="overflow-hidden position-relative h-100">
-                        <div class="slideshow-character position-absolute bottom-0 pos_right-center">
-                            <img loading="lazy"
-                                src="{{ asset('frontend/assets/images/home/demo3/slideshow-character1.png') }}" width="542"
-                                height="733" alt="Woman Fashion 1"
-                                class="slideshow-character__img animate animate_fade animate_btt animate_delay-9 w-auto h-auto" />
-                            <div class="character_markup type2">
-                                <p
-                                    class="text-uppercase font-sofia mark-grey-color animate animate_fade animate_btt animate_delay-10 mb-0">
-                                    Dresses</p>
-                            </div>
-                        </div>
-                        <div class="slideshow-text container position-absolute start-50 top-50 translate-middle">
-                            <h6
-                                class="text_dash text-uppercase fs-base fw-medium animate animate_fade animate_btt animate_delay-3">
-                                New Arrivals</h6>
-                            <h2 class="h1 fw-normal mb-0 animate animate_fade animate_btt animate_delay-5">Night Spring</h2>
-                            <h2 class="h1 fw-bold animate animate_fade animate_btt animate_delay-5">Dresses</h2>
-                            <a href="#"
-                                class="btn-link btn-link_lg default-underline fw-medium animate animate_fade animate_btt animate_delay-7">Shop
-                                Now</a>
-                        </div>
+                  <a href="{{ $slide->link ?: route('shop') }}" class="home-banner__slide">
+                    <img src="{{ $slideSrc }}" alt="{{ $slide->title }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+                    <div class="home-banner__text">
+                      @if ($slide->tagline)<span>{{ $slide->tagline }}</span>@endif
+                      <h2>{{ $slide->title }}</h2>
+                      @if ($slide->subtitle)<p>{{ $slide->subtitle }}</p>@endif
                     </div>
+                  </a>
                 </div>
-
-                <div class="swiper-slide">
-                    <div class="overflow-hidden position-relative h-100">
-                        <div class="slideshow-character position-absolute bottom-0 pos_right-center">
-                            <img loading="lazy" src="{{ asset('frontend/assets/images/slideshow-character1.png') }}"
-                                width="400" height="733" alt="Woman Fashion 1"
-                                class="slideshow-character__img animate animate_fade animate_btt animate_delay-9 w-auto h-auto" />
-                            <div class="character_markup">
-                                <p
-                                    class="text-uppercase font-sofia fw-bold animate animate_fade animate_rtl animate_delay-10">
-                                    Summer
-                                </p>
-                            </div>
-                        </div>
-                        <div class="slideshow-text container position-absolute start-50 top-50 translate-middle">
-                            <h6
-                                class="text_dash text-uppercase fs-base fw-medium animate animate_fade animate_btt animate_delay-3">
-                                New Arrivals</h6>
-                            <h2 class="h1 fw-normal mb-0 animate animate_fade animate_btt animate_delay-5">Night Spring</h2>
-                            <h2 class="h1 fw-bold animate animate_fade animate_btt animate_delay-5">Dresses</h2>
-                            <a href="#"
-                                class="btn-link btn-link_lg default-underline fw-medium animate animate_fade animate_btt animate_delay-7">Shop
-                                Now</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="swiper-slide">
-                    <div class="overflow-hidden position-relative h-100">
-                        <div class="slideshow-character position-absolute bottom-0 pos_right-center">
-                            <img loading="lazy" src="{{ asset('frontend/assets/images/slideshow-character2.png') }}"
-                                width="400" height="690" alt="Woman Fashion 2"
-                                class="slideshow-character__img animate animate_fade animate_rtl animate_delay-10 w-auto h-auto" />
-                        </div>
-                        <div class="slideshow-text container position-absolute start-50 top-50 translate-middle">
-                            <h6
-                                class="text_dash text-uppercase fs-base fw-medium animate animate_fade animate_btt animate_delay-3">
-                                New Arrivals</h6>
-                            <h2 class="h1 fw-normal mb-0 animate animate_fade animate_btt animate_delay-5">Night Spring</h2>
-                            <h2 class="h1 fw-bold animate animate_fade animate_btt animate_delay-5">Dresses</h2>
-                            <a href="#"
-                                class="btn-link btn-link_lg default-underline fw-medium animate animate_fade animate_btt animate_delay-7">Shop
-                                Now</a>
-                        </div>
-                    </div>
-                </div>
+              @endforeach
             </div>
-
-            <div class="container">
-                <div
-                    class="slideshow-pagination slideshow-number-pagination d-flex align-items-center position-absolute bottom-0 mb-5">
-                </div>
-            </div>
+            <div class="swiper-pagination"></div>
+          </div>
         </section>
-        <div class="container mw-1620 bg-white border-radius-10">
-            <div class="mb-3 mb-xl-5 pt-1 pb-4"></div>
-            <section class="category-carousel container">
-                <h2 class="section-title text-center mb-3 pb-xl-2 mb-xl-4">You Might Like</h2>
+      @endif
 
-                <div class="position-relative">
-                    <div class="swiper-container js-swiper-slider"
-                        data-settings='{
-              "autoplay": {
-                "delay": 5000
-              },
-              "slidesPerView": 8,
-              "slidesPerGroup": 1,
-              "effect": "none",
-              "loop": true,
-              "navigation": {
-                "nextEl": ".products-carousel__next-1",
-                "prevEl": ".products-carousel__prev-1"
-              },
-              "breakpoints": {
-                "320": {
-                  "slidesPerView": 2,
-                  "slidesPerGroup": 2,
-                  "spaceBetween": 15
-                },
-                "768": {
-                  "slidesPerView": 4,
-                  "slidesPerGroup": 4,
-                  "spaceBetween": 30
-                },
-                "992": {
-                  "slidesPerView": 6,
-                  "slidesPerGroup": 1,
-                  "spaceBetween": 45,
-                  "pagination": false
-                },
-                "1200": {
-                  "slidesPerView": 8,
-                  "slidesPerGroup": 1,
-                  "spaceBetween": 60,
-                  "pagination": false
-                }
-              }
-            }'>
-                        <div class="swiper-wrapper">
-                            <div class="swiper-slide">
-                                <img loading="lazy" class="w-100 h-auto mb-3"
-                                    src="{{ asset('frontend/assets/images/home/demo3/category_1.png') }}" width="124"
-                                    height="124" alt="" />
-                                <div class="text-center">
-                                    <a href="#" class="menu-link fw-medium">Women<br />Tops</a>
-                                </div>
-                            </div>
-                            <div class="swiper-slide">
-                                <img loading="lazy" class="w-100 h-auto mb-3"
-                                    src="{{ asset('frontend/assets/images/home/demo3/category_2.png') }}" width="124"
-                                    height="124" alt="" />
-                                <div class="text-center">
-                                    <a href="#" class="menu-link fw-medium">Women<br />Pants</a>
-                                </div>
-                            </div>
-                            <div class="swiper-slide">
-                                <img loading="lazy" class="w-100 h-auto mb-3"
-                                    src="{{ asset('frontend/assets/images/home/demo3/category_3.png') }}" width="124"
-                                    height="124" alt="" />
-                                <div class="text-center">
-                                    <a href="#" class="menu-link fw-medium">Women<br />Clothes</a>
-                                </div>
-                            </div>
-                            <div class="swiper-slide">
-                                <img loading="lazy" class="w-100 h-auto mb-3"
-                                    src="{{ asset('frontend/assets/images/home/demo3/category_4.png') }}" width="124"
-                                    height="124" alt="" />
-                                <div class="text-center">
-                                    <a href="#" class="menu-link fw-medium">Men<br />Jeans</a>
-                                </div>
-                            </div>
-                            <div class="swiper-slide">
-                                <img loading="lazy" class="w-100 h-auto mb-3"
-                                    src="{{ asset('frontend/assets/images/home/demo3/category_5.png') }}" width="124"
-                                    height="124" alt="" />
-                                <div class="text-center">
-                                    <a href="#" class="menu-link fw-medium">Men<br />Shirts</a>
-                                </div>
-                            </div>
-                            <div class="swiper-slide">
-                                <img loading="lazy" class="w-100 h-auto mb-3"
-                                    src="{{ asset('frontend/assets/images/home/demo3/category_6.png') }}" width="124"
-                                    height="124" alt="" />
-                                <div class="text-center">
-                                    <a href="#" class="menu-link fw-medium">Men<br />Shoes</a>
-                                </div>
-                            </div>
-                            <div class="swiper-slide">
-                                <img loading="lazy" class="w-100 h-auto mb-3"
-                                    src="{{ asset('frontend/assets/images/home/demo3/category_7.png') }}" width="124"
-                                    height="124" alt="" />
-                                <div class="text-center">
-                                    <a href="#" class="menu-link fw-medium">Women<br />Dresses</a>
-                                </div>
-                            </div>
-                            <div class="swiper-slide">
-                                <img loading="lazy" class="w-100 h-auto mb-3"
-                                    src="{{ asset('frontend/assets/images/home/demo3/category_8.png') }}" width="124"
-                                    height="124" alt="" />
-                                <div class="text-center">
-                                    <a href="#" class="menu-link fw-medium">Kids<br />Tops</a>
-                                </div>
-                            </div>
-                        </div><!-- /.swiper-wrapper -->
-                    </div><!-- /.swiper-container js-swiper-slider -->
-
-                    <div
-                        class="products-carousel__prev products-carousel__prev-1 position-absolute top-50 d-flex align-items-center justify-content-center">
-                        <svg width="25" height="25" viewBox="0 0 25 25" xmlns="http://www.w3.org/2000/svg">
-                            <use href="#icon_prev_md" />
-                        </svg>
-                    </div><!-- /.products-carousel__prev -->
-                    <div
-                        class="products-carousel__next products-carousel__next-1 position-absolute top-50 d-flex align-items-center justify-content-center">
-                        <svg width="25" height="25" viewBox="0 0 25 25" xmlns="http://www.w3.org/2000/svg">
-                            <use href="#icon_next_md" />
-                        </svg>
-                    </div><!-- /.products-carousel__next -->
-                </div><!-- /.position-relative -->
-            </section>
-
-            <div class="mb-3 mb-xl-5 pt-1 pb-4"></div>
-
-            <section class="hot-deals container">
-                <h2 class="section-title text-center mb-3 pb-xl-3 mb-xl-4">Hot Deals</h2>
-                <div class="row">
-                    <div
-                        class="col-md-6 col-lg-4 col-xl-20per d-flex align-items-center flex-column justify-content-center py-4 align-items-md-start">
-                        <h2>Summer Sale</h2>
-                        <h2 class="fw-bold">Up to 60% Off</h2>
-
-                        <div class="position-relative d-flex align-items-center text-center pt-xxl-4 js-countdown mb-3"
-                            data-date="18-3-2024" data-time="06:50">
-                            <div class="day countdown-unit">
-                                <span class="countdown-num d-block"></span>
-                                <span class="countdown-word text-uppercase text-secondary">Days</span>
-                            </div>
-
-                            <div class="hour countdown-unit">
-                                <span class="countdown-num d-block"></span>
-                                <span class="countdown-word text-uppercase text-secondary">Hours</span>
-                            </div>
-
-                            <div class="min countdown-unit">
-                                <span class="countdown-num d-block"></span>
-                                <span class="countdown-word text-uppercase text-secondary">Mins</span>
-                            </div>
-
-                            <div class="sec countdown-unit">
-                                <span class="countdown-num d-block"></span>
-                                <span class="countdown-word text-uppercase text-secondary">Sec</span>
-                            </div>
-                        </div>
-
-                        <a href="#" class="btn-link default-underline text-uppercase fw-medium mt-3">View All</a>
-                    </div>
-                    <div class="col-md-6 col-lg-8 col-xl-80per">
-                        <div class="position-relative">
-                            <div class="swiper-container js-swiper-slider"
-                                data-settings='{
-                  "autoplay": {
-                    "delay": 5000
-                  },
-                  "slidesPerView": 4,
-                  "slidesPerGroup": 4,
-                  "effect": "none",
-                  "loop": false,
-                  "breakpoints": {
-                    "320": {
-                      "slidesPerView": 2,
-                      "slidesPerGroup": 2,
-                      "spaceBetween": 14
-                    },
-                    "768": {
-                      "slidesPerView": 2,
-                      "slidesPerGroup": 3,
-                      "spaceBetween": 24
-                    },
-                    "992": {
-                      "slidesPerView": 3,
-                      "slidesPerGroup": 1,
-                      "spaceBetween": 30,
-                      "pagination": false
-                    },
-                    "1200": {
-                      "slidesPerView": 4,
-                      "slidesPerGroup": 1,
-                      "spaceBetween": 30,
-                      "pagination": false
-                    }
-                  }
-                }'>
-                                <div class="swiper-wrapper">
-                                    <div class="swiper-slide product-card product-card_style3">
-                                        <div class="pc__img-wrapper">
-                                            <a href="{{ route('details') }}">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-0-1.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-0-2.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img pc__img-second">
-                                            </a>
-                                        </div>
-
-                                        <div class="pc__info position-relative">
-                                            <h6 class="pc__title"><a href="{{ route('details') }}">Cropped Faux Leather Jacket</a>
-                                            </h6>
-                                            <div class="product-card__price d-flex">
-                                                <span class="money price text-secondary">$29</span>
-                                            </div>
-
-                                            <div
-                                                class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                                    data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                                    data-bs-toggle="modal" data-bs-target="#quickView"
-                                                    title="Quick view">
-                                                    <span class="d-none d-xxl-block">Quick View</span>
-                                                    <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                            viewBox="0 0 18 18" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <use href="#icon_view" />
-                                                        </svg></span>
-                                                </button>
-                                                <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                                    title="Add To Wishlist">
-                                                    <svg width="16" height="16" viewBox="0 0 20 20"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <use href="#icon_heart" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="swiper-slide product-card product-card_style3">
-                                        <div class="pc__img-wrapper">
-                                            <a href="{{ route('details') }}">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-1-1.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-1-2.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img pc__img-second">
-                                            </a>
-                                        </div>
-
-                                        <div class="pc__info position-relative">
-                                            <h6 class="pc__title"><a href="{{ route('details') }}">Calvin Shorts</a></h6>
-                                            <div class="product-card__price d-flex">
-                                                <span class="money price text-secondary">$62</span>
-                                            </div>
-
-                                            <div
-                                                class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                                    data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                                    data-bs-toggle="modal" data-bs-target="#quickView"
-                                                    title="Quick view">
-                                                    <span class="d-none d-xxl-block">Quick View</span>
-                                                    <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                            viewBox="0 0 18 18" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <use href="#icon_view" />
-                                                        </svg></span>
-                                                </button>
-                                                <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                                    title="Add To Wishlist">
-                                                    <svg width="16" height="16" viewBox="0 0 20 20"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <use href="#icon_heart" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="swiper-slide product-card product-card_style3">
-                                        <div class="pc__img-wrapper">
-                                            <a href="{{ route('details') }}">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-2-1.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-2-2.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img pc__img-second">
-                                            </a>
-                                        </div>
-
-                                        <div class="pc__info position-relative">
-                                            <h6 class="pc__title"><a href="{{ route('details') }}">Kirby T-Shirt</a></h6>
-                                            <div class="product-card__price d-flex">
-                                                <span class="money price text-secondary">$62</span>
-                                            </div>
-
-                                            <div
-                                                class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                                    data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                                    data-bs-toggle="modal" data-bs-target="#quickView"
-                                                    title="Quick view">
-                                                    <span class="d-none d-xxl-block">Quick View</span>
-                                                    <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                            viewBox="0 0 18 18" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <use href="#icon_view" />
-                                                        </svg></span>
-                                                </button>
-                                                <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                                    title="Add To Wishlist">
-                                                    <svg width="16" height="16" viewBox="0 0 20 20"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <use href="#icon_heart" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="swiper-slide product-card product-card_style3">
-                                        <div class="pc__img-wrapper">
-                                            <a href="{{ route('details') }}">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-3-1.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-3-2.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img pc__img-second">
-                                            </a>
-                                        </div>
-
-                                        <div class="pc__info position-relative">
-                                            <h6 class="pc__title"><a href="{{ route('details') }}">Cableknit Shawl</a></h6>
-                                            <div class="product-card__price d-flex align-items-center">
-                                                <span class="money price-old">$129</span>
-                                                <span class="money price text-secondary">$99</span>
-                                            </div>
-
-                                            <div
-                                                class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                                    data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                                    data-bs-toggle="modal" data-bs-target="#quickView"
-                                                    title="Quick view">
-                                                    <span class="d-none d-xxl-block">Quick View</span>
-                                                    <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                            viewBox="0 0 18 18" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <use href="#icon_view" />
-                                                        </svg></span>
-                                                </button>
-                                                <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                                    title="Add To Wishlist">
-                                                    <svg width="16" height="16" viewBox="0 0 20 20"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <use href="#icon_heart" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="swiper-slide product-card product-card_style3">
-                                        <div class="pc__img-wrapper">
-                                            <a href="{{ route('details') }}">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-0-1.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-0-2.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img pc__img-second">
-                                            </a>
-                                        </div>
-
-                                        <div class="pc__info position-relative">
-                                            <h6 class="pc__title"><a href="{{ route('details') }}">Cropped Faux Leather Jacket</a>
-                                            </h6>
-                                            <div class="product-card__price d-flex">
-                                                <span class="money price text-secondary">$29</span>
-                                            </div>
-
-                                            <div
-                                                class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                                    data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                                    data-bs-toggle="modal" data-bs-target="#quickView"
-                                                    title="Quick view">
-                                                    <span class="d-none d-xxl-block">Quick View</span>
-                                                    <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                            viewBox="0 0 18 18" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <use href="#icon_view" />
-                                                        </svg></span>
-                                                </button>
-                                                <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                                    title="Add To Wishlist">
-                                                    <svg width="16" height="16" viewBox="0 0 20 20"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <use href="#icon_heart" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="swiper-slide product-card product-card_style3">
-                                        <div class="pc__img-wrapper">
-                                            <a href="{{ route('details') }}">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-1-1.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-1-2.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img pc__img-second">
-                                            </a>
-                                        </div>
-
-                                        <div class="pc__info position-relative">
-                                            <h6 class="pc__title"><a href="{{ route('details') }}">Calvin Shorts</a></h6>
-                                            <div class="product-card__price d-flex">
-                                                <span class="money price text-secondary">$62</span>
-                                            </div>
-
-                                            <div
-                                                class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                                    data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                                    data-bs-toggle="modal" data-bs-target="#quickView"
-                                                    title="Quick view">
-                                                    <span class="d-none d-xxl-block">Quick View</span>
-                                                    <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                            viewBox="0 0 18 18" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <use href="#icon_view" />
-                                                        </svg></span>
-                                                </button>
-                                                <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                                    title="Add To Wishlist">
-                                                    <svg width="16" height="16" viewBox="0 0 20 20"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <use href="#icon_heart" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="swiper-slide product-card product-card_style3">
-                                        <div class="pc__img-wrapper">
-                                            <a href="{{ route('details') }}">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-2-1.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-2-2.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img pc__img-second">
-                                            </a>
-                                        </div>
-
-                                        <div class="pc__info position-relative">
-                                            <h6 class="pc__title"><a href="{{ route('details') }}">Kirby T-Shirt</a></h6>
-                                            <div class="product-card__price d-flex">
-                                                <span class="money price text-secondary">$62</span>
-                                            </div>
-
-                                            <div
-                                                class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                                    data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                                    data-bs-toggle="modal" data-bs-target="#quickView"
-                                                    title="Quick view">
-                                                    <span class="d-none d-xxl-block">Quick View</span>
-                                                    <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                            viewBox="0 0 18 18" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <use href="#icon_view" />
-                                                        </svg></span>
-                                                </button>
-                                                <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                                    title="Add To Wishlist">
-                                                    <svg width="16" height="16" viewBox="0 0 20 20"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <use href="#icon_heart" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="swiper-slide product-card product-card_style3">
-                                        <div class="pc__img-wrapper">
-                                            <a href="{{ route('details') }}">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-3-1.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img">
-                                                <img loading="lazy"
-                                                    src="{{ asset('frontend/assets/images/home/demo3/product-3-2.jpg') }}"
-                                                    width="258" height="313" alt="Cropped Faux leather Jacket"
-                                                    class="pc__img pc__img-second">
-                                            </a>
-                                        </div>
-
-                                        <div class="pc__info position-relative">
-                                            <h6 class="pc__title"><a href="{{ route('details') }}">Cableknit Shawl</a></h6>
-                                            <div class="product-card__price d-flex align-items-center">
-                                                <span class="money price-old">$129</span>
-                                                <span class="money price text-secondary">$99</span>
-                                            </div>
-
-                                            <div
-                                                class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                                    data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                                <button
-                                                    class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                                    data-bs-toggle="modal" data-bs-target="#quickView"
-                                                    title="Quick view">
-                                                    <span class="d-none d-xxl-block">Quick View</span>
-                                                    <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                            viewBox="0 0 18 18" fill="none"
-                                                            xmlns="http://www.w3.org/2000/svg">
-                                                            <use href="#icon_view" />
-                                                        </svg></span>
-                                                </button>
-                                                <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                                    title="Add To Wishlist">
-                                                    <svg width="16" height="16" viewBox="0 0 20 20"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <use href="#icon_heart" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div><!-- /.swiper-wrapper -->
-                            </div><!-- /.swiper-container js-swiper-slider -->
-                        </div><!-- /.position-relative -->
-                    </div>
-                </div>
-            </section>
-
-            <div class="mb-3 mb-xl-5 pt-1 pb-4"></div>
-
-            <section class="category-banner container">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="category-banner__item border-radius-10 mb-5">
-                            <img loading="lazy" class="h-auto"
-                                src="{{ asset('frontend/assets/images/home/demo3/category_9.jpg') }}" width="690"
-                                height="665" alt="" />
-                            <div class="category-banner__item-mark">
-                                Starting at $19
-                            </div>
-                            <div class="category-banner__item-content">
-                                <h3 class="mb-0">Blazers</h3>
-                                <a href="#" class="btn-link default-underline text-uppercase fw-medium">Shop Now</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="category-banner__item border-radius-10 mb-5">
-                            <img loading="lazy" class="h-auto"
-                                src="{{ asset('frontend/assets/images/home/demo3/category_10.jpg') }}" width="690"
-                                height="665" alt="" />
-                            <div class="category-banner__item-mark">
-                                Starting at $19
-                            </div>
-                            <div class="category-banner__item-content">
-                                <h3 class="mb-0">Sportswear</h3>
-                                <a href="#" class="btn-link default-underline text-uppercase fw-medium">Shop Now</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <div class="mb-3 mb-xl-5 pt-1 pb-4"></div>
-
-            <section class="products-grid container">
-                <h2 class="section-title text-center mb-3 pb-xl-3 mb-xl-4">Featured Products</h2>
-
-                <div class="row">
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <div class="product-card product-card_style3 mb-3 mb-md-4 mb-xxl-5">
-                            <div class="pc__img-wrapper">
-                                <a href="{{ route('details') }}">
-                                    <img loading="lazy"
-                                        src="{{ asset('frontend/assets/images/home/demo3/product-4.jpg') }}"
-                                        width="330" height="400" alt="Cropped Faux leather Jacket" class="pc__img">
-                                </a>
-                            </div>
-
-                            <div class="pc__info position-relative">
-                                <h6 class="pc__title"><a href="{{ route('details') }}">Cropped Faux Leather Jacket</a></h6>
-                                <div class="product-card__price d-flex align-items-center">
-                                    <span class="money price text-secondary">$29</span>
-                                </div>
-
-                                <div
-                                    class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                    <button
-                                        class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                        data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                    <button class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                        data-bs-toggle="modal" data-bs-target="#quickView" title="Quick view">
-                                        <span class="d-none d-xxl-block">Quick View</span>
-                                        <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_view" />
-                                            </svg></span>
-                                    </button>
-                                    <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                        title="Add To Wishlist">
-                                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <use href="#icon_heart" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <div class="product-card product-card_style3 mb-3 mb-md-4 mb-xxl-5">
-                            <div class="pc__img-wrapper">
-                                <a href="{{ route('details') }}">
-                                    <img loading="lazy"
-                                        src="{{ asset('frontend/assets/images/home/demo3/product-5.jpg') }}"
-                                        width="330" height="400" alt="Cropped Faux leather Jacket" class="pc__img">
-                                </a>
-                            </div>
-
-                            <div class="pc__info position-relative">
-                                <h6 class="pc__title"><a href="{{ route('details') }}">Calvin Shorts</a></h6>
-                                <div class="product-card__price d-flex align-items-center">
-                                    <span class="money price text-secondary">$62</span>
-                                </div>
-
-                                <div
-                                    class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                    <button
-                                        class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                        data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                    <button class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                        data-bs-toggle="modal" data-bs-target="#quickView" title="Quick view">
-                                        <span class="d-none d-xxl-block">Quick View</span>
-                                        <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_view" />
-                                            </svg></span>
-                                    </button>
-                                    <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                        title="Add To Wishlist">
-                                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <use href="#icon_heart" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <div class="product-card product-card_style3 mb-3 mb-md-4 mb-xxl-5">
-                            <div class="pc__img-wrapper">
-                                <a href="{{ route('details') }}">
-                                    <img loading="lazy"
-                                        src="{{ asset('frontend/assets/images/home/demo3/product-6.jpg') }}"
-                                        width="330" height="400" alt="Cropped Faux leather Jacket" class="pc__img">
-                                </a>
-                                <div class="product-label text-uppercase bg-white top-0 left-0 mt-2 mx-2">New</div>
-                            </div>
-
-                            <div class="pc__info position-relative">
-                                <h6 class="pc__title"><a href="{{ route('details') }}">Kirby T-Shirt</a></h6>
-                                <div class="product-card__price d-flex align-items-center">
-                                    <span class="money price text-secondary">$17</span>
-                                </div>
-
-                                <div
-                                    class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                    <button
-                                        class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                        data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                    <button class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                        data-bs-toggle="modal" data-bs-target="#quickView" title="Quick view">
-                                        <span class="d-none d-xxl-block">Quick View</span>
-                                        <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_view" />
-                                            </svg></span>
-                                    </button>
-                                    <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                        title="Add To Wishlist">
-                                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <use href="#icon_heart" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <div class="product-card product-card_style3 mb-3 mb-md-4 mb-xxl-5">
-                            <div class="pc__img-wrapper">
-                                <a href="{{ route('details') }}">
-                                    <img loading="lazy"
-                                        src="{{ asset('frontend/assets/images/home/demo3/product-7.jpg') }}"
-                                        width="330" height="400" alt="Cropped Faux leather Jacket" class="pc__img">
-                                </a>
-                                <div class="product-label bg-red text-white right-0 top-0 left-auto mt-2 mx-2">-67%</div>
-                            </div>
-
-                            <div class="pc__info position-relative">
-                                <h6 class="pc__title">Cableknit Shawl</h6>
-                                <div class="product-card__price d-flex align-items-center">
-                                    <span class="money price-old">$129</span>
-                                    <span class="money price text-secondary">$99</span>
-                                </div>
-
-                                <div
-                                    class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                    <button
-                                        class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                        data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                    <button class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                        data-bs-toggle="modal" data-bs-target="#quickView" title="Quick view">
-                                        <span class="d-none d-xxl-block">Quick View</span>
-                                        <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_view" />
-                                            </svg></span>
-                                    </button>
-                                    <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                        title="Add To Wishlist">
-                                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <use href="#icon_heart" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <div class="product-card product-card_style3 mb-3 mb-md-4 mb-xxl-5">
-                            <div class="pc__img-wrapper">
-                                <a href="{{ route('details') }}">
-                                    <img loading="lazy"
-                                        src="{{ asset('frontend/assets/images/home/demo3/product-8.jpg') }}"
-                                        width="330" height="400" alt="Cropped Faux leather Jacket" class="pc__img">
-                                </a>
-                            </div>
-
-                            <div class="pc__info position-relative">
-                                <h6 class="pc__title"><a href="{{ route('details') }}">Cropped Faux Leather Jacket</a></h6>
-                                <div class="product-card__price d-flex align-items-center">
-                                    <span class="money price text-secondary">$29</span>
-                                </div>
-
-                                <div
-                                    class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                    <button
-                                        class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                        data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                    <button class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                        data-bs-toggle="modal" data-bs-target="#quickView" title="Quick view">
-                                        <span class="d-none d-xxl-block">Quick View</span>
-                                        <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_view" />
-                                            </svg></span>
-                                    </button>
-                                    <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                        title="Add To Wishlist">
-                                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <use href="#icon_heart" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <div class="product-card product-card_style3 mb-3 mb-md-4 mb-xxl-5">
-                            <div class="pc__img-wrapper">
-                                <a href="{{ route('details') }}">
-                                    <img loading="lazy"
-                                        src="{{ asset('frontend/assets/images/home/demo3/product-9.jpg') }}"
-                                        width="330" height="400" alt="Cropped Faux leather Jacket" class="pc__img">
-                                </a>
-                            </div>
-
-                            <div class="pc__info position-relative">
-                                <h6 class="pc__title"><a href="{{ route('details') }}">Calvin Shorts</a></h6>
-                                <div class="product-card__price d-flex align-items-center">
-                                    <span class="money price text-secondary">$62</span>
-                                </div>
-
-                                <div
-                                    class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                    <button
-                                        class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                        data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                    <button class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                        data-bs-toggle="modal" data-bs-target="#quickView" title="Quick view">
-                                        <span class="d-none d-xxl-block">Quick View</span>
-                                        <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_view" />
-                                            </svg></span>
-                                    </button>
-                                    <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                        title="Add To Wishlist">
-                                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <use href="#icon_heart" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <div class="product-card product-card_style3 mb-3 mb-md-4 mb-xxl-5">
-                            <div class="pc__img-wrapper">
-                                <a href="{{ route('details') }}">
-                                    <img loading="lazy"
-                                        src="{{ asset('frontend/assets/images/home/demo3/product-10.jpg') }}"
-                                        width="330" height="400" alt="Cropped Faux leather Jacket" class="pc__img">
-                                </a>
-                            </div>
-
-                            <div class="pc__info position-relative">
-                                <h6 class="pc__title"><a href="{{ route('details') }}">Kirby T-Shirt</a></h6>
-                                <div class="product-card__price d-flex align-items-center">
-                                    <span class="money price text-secondary">$17</span>
-                                </div>
-
-                                <div
-                                    class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                    <button
-                                        class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                        data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                    <button class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                        data-bs-toggle="modal" data-bs-target="#quickView" title="Quick view">
-                                        <span class="d-none d-xxl-block">Quick View</span>
-                                        <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_view" />
-                                            </svg></span>
-                                    </button>
-                                    <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                        title="Add To Wishlist">
-                                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <use href="#icon_heart" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <div class="product-card product-card_style3 mb-3 mb-md-4 mb-xxl-5">
-                            <div class="pc__img-wrapper">
-                                <a href="{{ route('details') }}">
-                                    <img loading="lazy"
-                                        src="{{ asset('frontend/assets/images/home/demo3/product-11.jpg') }}"
-                                        width="330" height="400" alt="Cropped Faux leather Jacket" class="pc__img">
-                                </a>
-                            </div>
-
-                            <div class="pc__info position-relative">
-                                <h6 class="pc__title">Cableknit Shawl</h6>
-                                <div class="product-card__price d-flex align-items-center">
-                                    <span class="money price-old">$129</span>
-                                    <span class="money price text-secondary">$99</span>
-                                </div>
-
-                                <div
-                                    class="anim_appear-bottom position-absolute bottom-0 start-0 d-none d-sm-flex align-items-center bg-body">
-                                    <button
-                                        class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-add-cart js-open-aside"
-                                        data-aside="cartDrawer" title="Add To Cart">Add To Cart</button>
-                                    <button class="btn-link btn-link_lg me-4 text-uppercase fw-medium js-quick-view"
-                                        data-bs-toggle="modal" data-bs-target="#quickView" title="Quick view">
-                                        <span class="d-none d-xxl-block">Quick View</span>
-                                        <span class="d-block d-xxl-none"><svg width="18" height="18"
-                                                viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <use href="#icon_view" />
-                                            </svg></span>
-                                    </button>
-                                    <button class="pc__btn-wl bg-transparent border-0 js-add-wishlist"
-                                        title="Add To Wishlist">
-                                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <use href="#icon_heart" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div><!-- /.row -->
-
-                <div class="text-center mt-2">
-                    <a class="btn-link btn-link_lg default-underline text-uppercase fw-medium" href="#">Load
-                        More</a>
-                </div>
-            </section>
+      {{-- ============ Hero ============ --}}
+      <section class="store-section pb-3">
+        <div class="store-hero">
+          <div class="row align-items-center">
+            <div class="col-lg-7">
+              <h1>{{ $site['hero_title'] }}</h1>
+              @if ($site['hero_subtitle'])<p class="mb-4">{{ $site['hero_subtitle'] }}</p>@endif
+              <form action="{{ route('shop') }}" method="GET" class="store-search bg-white mb-4" style="max-width:560px">
+                <input type="text" name="q" class="store-search__input" placeholder="Search product name, brand or code...">
+                <button type="submit" class="store-search__btn" aria-label="Search">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon_search" /></svg>
+                </button>
+              </form>
+              <a href="{{ route('shop') }}" class="btn-store me-2">Shop Now</a>
+              <a href="{{ route('contact') }}" class="btn-store-outline">Bulk Enquiry</a>
+            </div>
+            <div class="col-lg-5 mt-4 mt-lg-0">
+              <div class="store-hero__stats d-flex justify-content-around text-center">
+                <div><div>{{ number_format($stats['products']) }}+</div><span>Products</span></div>
+                <div><div>{{ $stats['brands'] }}+</div><span>Brands</span></div>
+                <div><div>{{ $stats['categories'] }}+</div><span>Categories</span></div>
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div class="mb-3 mb-xl-5 pt-1 pb-4"></div>
+      {{-- ============ USP strip ============ --}}
+      <section class="pb-3">
+        <div class="store-usp">
+          <div class="store-usp__item"><i class="fa fa-shield"></i><div><strong>100% Genuine</strong><span>Direct from brands</span></div></div>
+          <div class="store-usp__item"><i class="fa fa-file-text-o"></i><div><strong>GST Invoice</strong><span>Claim input tax credit</span></div></div>
+          <div class="store-usp__item"><i class="fa fa-cubes"></i><div><strong>Bulk Pricing</strong><span>Special rates on large orders</span></div></div>
+          <div class="store-usp__item"><i class="fa fa-truck"></i><div><strong>Pan India Delivery</strong><span>Fast &amp; secure shipping</span></div></div>
+          <div class="store-usp__item"><i class="fa fa-lock"></i><div><strong>Secure Payment</strong><span>100% safe checkout</span></div></div>
+        </div>
+      </section>
 
-    </main>
+      {{-- ============ Shop by Category ============ --}}
+      @if ($categoryTiles->isNotEmpty())
+        <section class="store-section">
+          <div class="store-section__head">
+            <h2>Shop by Category</h2>
+            <a href="{{ route('shop') }}">View all &rarr;</a>
+          </div>
+          <div class="cat-tiles">
+            @foreach ($categoryTiles as $category)
+              @php
+                $tileImg = trim(explode(',', (string) $category->tile_image)[0]);
+                $tileSrc = $tileImg
+                    ? (\Illuminate\Support\Str::startsWith($tileImg, 'http') ? $tileImg : asset('storage/' . $tileImg))
+                    : asset('frontend/assets/images/products/product_0.jpg');
+              @endphp
+              <a href="{{ route('shop.category', $category->categoryslug) }}" class="cat-tile">
+                <img loading="lazy" src="{{ $tileSrc }}" alt="{{ $category->categoryname }}">
+                <div class="cat-tile__name">{{ $category->categoryname }}</div>
+                <div class="cat-tile__count">{{ number_format($category->products_total) }} products</div>
+              </a>
+            @endforeach
+          </div>
+        </section>
+      @endif
+
+      {{-- ============ Top Deals ============ --}}
+      @if ($hotDeals->isNotEmpty())
+        <section class="store-section">
+          <div class="store-section__head">
+            <h2>Top Deals <small class="text-secondary fs-6 fw-normal">Biggest discounts right now</small></h2>
+            <a href="{{ route('shop', ['sort' => 'discount']) }}">View all &rarr;</a>
+          </div>
+          <div class="swiper-container js-swiper-slider" data-settings='{{ $carousel }}'>
+            <div class="swiper-wrapper">
+              @foreach ($hotDeals as $product)
+                @include('frontend.partials.product-card', ['product' => $product, 'class' => 'swiper-slide h-auto'])
+              @endforeach
+            </div>
+          </div>
+        </section>
+      @endif
+
+      {{-- ============ Top Brands ============ --}}
+      @if ($brands->isNotEmpty())
+        <section class="store-section">
+          <div class="store-section__head">
+            <h2>Shop by Brand</h2>
+            <a href="{{ route('shop') }}">All products &rarr;</a>
+          </div>
+          <div class="brand-tiles">
+            @foreach ($brands as $brand)
+              <a href="{{ route('shop.brand', $brand->brandslug) }}" class="brand-tile">
+                @if ($brand->brandimage)
+                  <img loading="lazy" src="{{ asset('storage/' . $brand->brandimage) }}" alt="{{ $brand->brandname }}">
+                @else
+                  <strong>{{ $brand->brandname }}</strong>
+                @endif
+                <span>{{ number_format($brand->products_count) }} products</span>
+              </a>
+            @endforeach
+          </div>
+        </section>
+      @endif
+
+      {{-- ============ Category-wise products (tabs) ============ --}}
+      @if ($categoryTabs->isNotEmpty())
+        <section class="store-section">
+          <div class="store-section__head">
+            <h2>Popular Categories</h2>
+          </div>
+          <ul class="nav store-tabs mb-4" role="tablist">
+            @foreach ($categoryTabs as $category)
+              <li class="nav-item" role="presentation">
+                <button class="nav-link {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab"
+                  data-bs-target="#cat-tab-{{ $category->id }}" type="button" role="tab">{{ $category->categoryname }}</button>
+              </li>
+            @endforeach
+          </ul>
+          <div class="tab-content">
+            @foreach ($categoryTabs as $category)
+              <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="cat-tab-{{ $category->id }}" role="tabpanel">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+                  @foreach ($category->tab_products as $product)
+                    @include('frontend.partials.product-card', ['product' => $product, 'class' => 'col'])
+                  @endforeach
+                </div>
+                <div class="text-center mt-4">
+                  <a href="{{ route('shop.category', $category->categoryslug) }}" class="btn-store-outline">
+                    View all {{ number_format($category->products_total) }} products in {{ $category->categoryname }}
+                  </a>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        </section>
+      @endif
+
+      {{-- ============ Bulk enquiry CTA ============ --}}
+      <section class="store-section">
+        <div class="store-cta d-md-flex justify-content-between align-items-center">
+          <div>
+            <h3 class="mb-1">Buying in bulk for a project or business?</h3>
+            <p class="mb-md-0 text-secondary">Share your requirement list and get the best quotation from our team.</p>
+          </div>
+          <a href="{{ route('contact') }}" class="btn-store">Request a Quote</a>
+        </div>
+      </section>
+
+      {{-- ============ New Arrivals ============ --}}
+      @if ($newArrivals->isNotEmpty())
+        <section class="store-section">
+          <div class="store-section__head">
+            <h2>New Arrivals</h2>
+            <a href="{{ route('shop', ['sort' => 'latest']) }}">View all &rarr;</a>
+          </div>
+          <div class="swiper-container js-swiper-slider" data-settings='{{ $carousel }}'>
+            <div class="swiper-wrapper">
+              @foreach ($newArrivals as $product)
+                @include('frontend.partials.product-card', ['product' => $product, 'class' => 'swiper-slide h-auto'])
+              @endforeach
+            </div>
+          </div>
+        </section>
+      @endif
+    </div>
+  </main>
 @endsection

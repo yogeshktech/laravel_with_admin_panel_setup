@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en-US" lang="en-US">
 
 <head>
-    <title>@yield('title', 'Admin') | SurfsideMedia</title>
+    <title>@yield('title', 'Admin') | {{ $site['site_name'] }}</title>
     <meta charset="utf-8">
     <meta name="author" content="themesflat.com">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -14,8 +14,8 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('admin/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('admin/font/fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('admin/icon/style.css') }}">
-    <link rel="shortcut icon" href="{{ asset('admin/images/favicon.ico') }}">
-    <link rel="apple-touch-icon-precomposed" href="{{ asset('admin/images/favicon.ico') }}">
+    <link rel="shortcut icon" href="{{ $site['favicon_url'] }}">
+    <link rel="apple-touch-icon-precomposed" href="{{ $site['favicon_url'] }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('admin/css/sweetalert.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('admin/css/custom.css') }}">
     @stack('styles')

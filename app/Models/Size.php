@@ -6,5 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Size extends Model
 {
-    //
+    protected $fillable = [
+        'sizename',
+        'sizeslug',
+        'status',
+    ];
+
+    public function products()
+    {
+        return $this->belongsToMany(Product::class);
+    }
 }

@@ -2,11 +2,18 @@
 <html dir="ltr" lang="en-US">
 
 <head>
-  <title>Surfside Media</title>
+  @php
+    // @section('title', ...) value pehle se escaped aati hai, isliye decode (warna & -> &amp;amp; dikhega)
+    $pageTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES);
+    $metaDescription = html_entity_decode(trim($__env->yieldContent('meta_description')), ENT_QUOTES) ?: $site['meta_description'];
+  @endphp
+  <title>{{ $pageTitle ? $pageTitle . ' | ' . $site['site_name'] : ($site['meta_title'] ?: $site['site_name'] . ' - ' . $site['tagline']) }}</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="content-type" content="text/html; charset=utf-8" />
-  <meta name="author" content="surfside media" />
-  <link rel="shortcut icon" href="{{ asset('frontend/assets/images/favicon.ico') }}" type="image/x-icon">
+  @if ($metaDescription)<meta name="description" content="{{ $metaDescription }}" />@endif
+  @if ($site['meta_keywords'])<meta name="keywords" content="{{ $site['meta_keywords'] }}" />@endif
+  <link rel="shortcut icon" href="{{ $site['favicon_url'] }}">
   <link rel="preconnect" href="https://fonts.gstatic.com/">
   <link
     href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap"
@@ -15,13 +22,15 @@
   <link rel="stylesheet" href="{{ asset('frontend/assets/css/plugins/swiper.min.css') }}" type="text/css" />
   <link rel="stylesheet" href="{{ asset('frontend/assets/css/style.css') }}" type="text/css" />
   <link rel="stylesheet" href="{{ asset('frontend/assets/css/custom.css') }}" type="text/css" />
+  <link rel="stylesheet" href="{{ asset('frontend/assets/css/store.css') }}" type="text/css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
     integrity="sha512-SfTiTlX6kk+qitfevl/7LibUOeJWlt9rbyDn92a1DqWOw9vWG2MFoays0sgObmWazO5BQPiFucnnEAjpAB+/Sw=="
     crossorigin="anonymous" referrerpolicy="no-referrer">
+  @stack('styles')
 </head>
 
 
-<body class="gradient-bg">
+<body class="gradient-bg" data-page="{{ request()->routeIs('wishlist', 'account.wishlist') ? 'wishlist' : '' }}">
   <svg class="d-none">
     <symbol id="icon_nav" viewBox="0 0 25 18">
       <rect width="25" height="2" />
@@ -257,6 +266,19 @@
   </style>
   @include('frontend.layouts.header')
 
+  {{-- Flash message (success / error) --}}
+  <div class="store-toast-wrap" id="store-toast-wrap">
+    @foreach (['success', 'error'] as $type)
+      @if (session($type))
+        <div class="store-toast store-toast--{{ $type }} is-show" role="alert">
+          <i class="fa {{ $type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle' }}"></i>
+          <span>{{ session($type) }}</span>
+          <button type="button" class="store-toast__close" aria-label="Close">&times;</button>
+        </div>
+      @endif
+    @endforeach
+  </div>
+
   @yield('content')
 
 
@@ -273,6 +295,8 @@
   <script src="{{ asset('frontend/assets/js/plugins/swiper.min.js') }}"></script>
   <script src="{{ asset('frontend/assets/js/plugins/countdown.js') }}"></script>
   <script src="{{ asset('frontend/assets/js/theme.js') }}"></script>
+  <script src="{{ asset('frontend/assets/js/store.js') }}"></script>
+  @stack('scripts')
 </body>
 
 </html>

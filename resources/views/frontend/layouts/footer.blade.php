@@ -4,101 +4,64 @@
         <div class="footer-column footer-store-info col-12 mb-4 mb-lg-0">
           <div class="logo">
             <a href="{{ route('index') }}">
-              <img src="{{ asset('frontend/assets/images/logo.png') }}" alt="SurfsideMedia" class="logo__image d-block" />
+              <img src="{{ $site['footer_logo_url'] }}" alt="{{ $site['site_name'] }}" class="logo__image d-block" />
             </a>
           </div>
-          <p class="footer-address">123 Beach Avenue, Surfside City, CA 00000</p>
-          <p class="m-0"><strong class="fw-medium">contact@surfsidemedia.in</strong></p>
-          <p><strong class="fw-medium">+1 000-000-0000</strong></p>
+          @if ($site['footer_about'])<p class="small text-secondary">{{ $site['footer_about'] }}</p>@endif
+          @if ($site['address'])<p class="footer-address"><i class="fa fa-map-marker me-1"></i> {!! nl2br(e($site['address'])) !!}</p>@endif
+          @if ($site['email'])<p class="m-0"><a href="mailto:{{ $site['email'] }}"><strong class="fw-medium">{{ $site['email'] }}</strong></a></p>@endif
+          @if ($site['phone'])<p><a href="{{ $site['phone_link'] }}"><strong class="fw-medium">{{ $site['phone'] }}</strong></a></p>@endif
 
-          <ul class="social-links list-unstyled d-flex flex-wrap mb-0">
-            <li>
-              <a href="#" class="footer__social-link d-block">
-                <svg class="svg-icon svg-icon_facebook" width="9" height="15" viewBox="0 0 9 15"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <use href="#icon_facebook" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a href="#" class="footer__social-link d-block">
-                <svg class="svg-icon svg-icon_twitter" width="14" height="13" viewBox="0 0 14 13"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <use href="#icon_twitter" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a href="#" class="footer__social-link d-block">
-                <svg class="svg-icon svg-icon_instagram" width="14" height="13" viewBox="0 0 14 13"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <use href="#icon_instagram" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a href="#" class="footer__social-link d-block">
-                <svg class="svg-icon svg-icon_youtube" width="16" height="11" viewBox="0 0 16 11"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <path
-                    d="M15.0117 1.8584C14.8477 1.20215 14.3281 0.682617 13.6992 0.518555C12.5234 0.19043 7.875 0.19043 7.875 0.19043C7.875 0.19043 3.19922 0.19043 2.02344 0.518555C1.39453 0.682617 0.875 1.20215 0.710938 1.8584C0.382812 3.00684 0.382812 5.46777 0.382812 5.46777C0.382812 5.46777 0.382812 7.90137 0.710938 9.07715C0.875 9.7334 1.39453 10.2256 2.02344 10.3896C3.19922 10.6904 7.875 10.6904 7.875 10.6904C7.875 10.6904 12.5234 10.6904 13.6992 10.3896C14.3281 10.2256 14.8477 9.7334 15.0117 9.07715C15.3398 7.90137 15.3398 5.46777 15.3398 5.46777C15.3398 5.46777 15.3398 3.00684 15.0117 1.8584ZM6.34375 7.68262V3.25293L10.2266 5.46777L6.34375 7.68262Z" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a href="#" class="footer__social-link d-block">
-                <svg class="svg-icon svg-icon_pinterest" width="14" height="15" viewBox="0 0 14 15"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <use href="#icon_pinterest" />
-                </svg>
-              </a>
-            </li>
-          </ul>
+          @if ($site['socials'])
+            <ul class="social-links list-unstyled d-flex flex-wrap mb-0 gap-2">
+              @foreach ($site['socials'] as $network => $link)
+                <li>
+                  <a href="{{ $link }}" target="_blank" rel="noopener" class="footer__social-link d-block" aria-label="{{ ucfirst($network) }}">
+                    <i class="fa fa-{{ $network === 'youtube' ? 'youtube-play' : $network }}"></i>
+                  </a>
+                </li>
+              @endforeach
+            </ul>
+          @endif
         </div>
 
         <div class="footer-column footer-menu mb-4 mb-lg-0">
           <h6 class="sub-menu__title text-uppercase">Company</h6>
           <ul class="sub-menu__list list-unstyled">
-            <li class="sub-menu__item"><a href="{{ route('about') }}" class="menu-link menu-link_us-s">About Us</a></li>
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Careers</a></li>
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Affiliates</a></li>
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Blog</a></li>
+            @foreach ($footerPages as $page)
+              <li class="sub-menu__item"><a href="{{ $page->url }}" class="menu-link menu-link_us-s">{{ $page->title }}</a></li>
+            @endforeach
             <li class="sub-menu__item"><a href="{{ route('contact') }}" class="menu-link menu-link_us-s">Contact Us</a></li>
           </ul>
         </div>
 
         <div class="footer-column footer-menu mb-4 mb-lg-0">
-          <h6 class="sub-menu__title text-uppercase">Shop</h6>
+          <h6 class="sub-menu__title text-uppercase">Top Brands</h6>
           <ul class="sub-menu__list list-unstyled">
-            <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">New Arrivals</a></li>
-            <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">Accessories</a></li>
-            <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">Men</a></li>
-            <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">Women</a></li>
-            <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">Shop All</a></li>
+            @foreach ($footerBrands as $brand)
+              <li class="sub-menu__item"><a href="{{ route('shop.brand', $brand->brandslug) }}" class="menu-link menu-link_us-s">{{ $brand->brandname }}</a></li>
+            @endforeach
+            <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">All Products</a></li>
           </ul>
         </div>
 
         <div class="footer-column footer-menu mb-4 mb-lg-0">
           <h6 class="sub-menu__title text-uppercase">Help</h6>
           <ul class="sub-menu__list list-unstyled">
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Customer Service</a></li>
-            <li class="sub-menu__item"><a href="{{ route('my.account') }}" class="menu-link menu-link_us-s">My Account</a>
-            </li>
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Find a Store</a>
-            </li>
-            <li class="sub-menu__item"><a href="{{ route('privacy.policy') }}" class="menu-link menu-link_us-s">Legal & Privacy</a></li>
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Gift Card</a></li>
+            <li class="sub-menu__item"><a href="{{ route('contact') }}" class="menu-link menu-link_us-s">Customer Support</a></li>
+            <li class="sub-menu__item"><a href="{{ route('contact') }}" class="menu-link menu-link_us-s">Bulk Enquiry</a></li>
+            <li class="sub-menu__item"><a href="{{ route('my.account') }}" class="menu-link menu-link_us-s">My Account</a></li>
+            <li class="sub-menu__item"><a href="{{ route('account.orders') }}" class="menu-link menu-link_us-s">Track Order</a></li>
+            <li class="sub-menu__item"><a href="{{ route('wishlist') }}" class="menu-link menu-link_us-s">Wishlist</a></li>
           </ul>
         </div>
 
         <div class="footer-column footer-menu mb-4 mb-lg-0">
           <h6 class="sub-menu__title text-uppercase">Categories</h6>
           <ul class="sub-menu__list list-unstyled">
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Shirts</a></li>
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Jeans</a></li>
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Shoes</a></li>
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Bags</a></li>
-            <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Shop All</a></li>
+            @foreach ($footerCategories as $category)
+              <li class="sub-menu__item"><a href="{{ route('shop.category', $category->categoryslug) }}" class="menu-link menu-link_us-s">{{ $category->categoryname }}</a></li>
+            @endforeach
           </ul>
         </div>
       </div>
@@ -106,7 +69,7 @@
 
     <div class="footer-bottom">
       <div class="container d-md-flex align-items-center">
-        <span class="footer-copyright me-auto">©2026 Wisetrack Technologies</span>
+        <span class="footer-copyright me-auto">{{ $site['copyright'] }}</span>
         <div class="footer-settings d-md-flex align-items-center">
           <a href="{{ route('privacy.policy') }}">Privacy Policy</a> &nbsp;|&nbsp; <a href="{{ route('terms.conditions') }}">Terms &amp;
             Conditions</a>
@@ -143,9 +106,9 @@
           <div class="position-relative">
             <svg class="d-block" width="18" height="18" viewBox="0 0 20 20" fill="none"
               xmlns="http://www.w3.org/2000/svg">
-              <use href="{{ route('wishlist') }}" />
+              <use href="#icon_heart" />
             </svg>
-            <span class="wishlist-amount d-block position-absolute js-wishlist-count">3</span>
+            <span class="wishlist-amount d-block position-absolute js-wishlist-count {{ $wishlistCount ? '' : 'd-none' }}">{{ $wishlistCount }}</span>
           </div>
           <span>Wishlist</span>
         </a>

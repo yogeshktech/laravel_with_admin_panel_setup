@@ -1,11 +1,11 @@
 <div class="header-dashboard">
     <div class="wrap">
         <div class="header-left">
-            <a href="index-2.html">
-                <img class="" id="logo_header_mobile" alt="" src="{{ asset('admin/images/logo/logo.png') }}"
-                    data-light="{{ asset('admin/images/logo/logo.png') }}"
-                    data-dark="{{ asset('admin/images/logo/logo.png') }}" data-width="154px" data-height="52px"
-                    data-retina="{{ asset('admin/images/logo/logo.png') }}">
+            <a href="{{ route('admin.dashboard') }}">
+                <img class="" id="logo_header_mobile" alt="" src="{{ $site['logo_url'] }}"
+                    data-light="{{ $site['logo_url'] }}"
+                    data-dark="{{ $site['logo_url'] }}" data-width="154px" data-height="52px"
+                    data-retina="{{ $site['logo_url'] }}">
             </a>
             <div class="button-show-hide">
                 <i class="icon-menu-left"></i>
@@ -36,7 +36,7 @@
                                     </div>
                                     <div class="flex items-center justify-between gap20 flex-grow">
                                         <div class="name">
-                                            <a href="product-list.html" class="body-text">Dog Food
+                                            <a href="{{ route('admin.products') }}" class="body-text">Dog Food
                                                 Rachael Ray Nutrish®</a>
                                         </div>
                                     </div>
@@ -50,7 +50,7 @@
                                     </div>
                                     <div class="flex items-center justify-between gap20 flex-grow">
                                         <div class="name">
-                                            <a href="product-list.html" class="body-text">Natural
+                                            <a href="{{ route('admin.products') }}" class="body-text">Natural
                                                 Dog Food Healthy Dog Food</a>
                                         </div>
                                     </div>
@@ -64,7 +64,7 @@
                                     </div>
                                     <div class="flex items-center justify-between gap20 flex-grow">
                                         <div class="name">
-                                            <a href="product-list.html" class="body-text">Freshpet
+                                            <a href="{{ route('admin.products') }}" class="body-text">Freshpet
                                                 Healthy Dog Food and Cat</a>
                                         </div>
                                     </div>
@@ -87,7 +87,7 @@
                                     </div>
                                     <div class="flex items-center justify-between gap20 flex-grow">
                                         <div class="name">
-                                            <a href="product-list.html" class="body-text">Sojos
+                                            <a href="{{ route('admin.products') }}" class="body-text">Sojos
                                                 Crunchy Natural Grain Free...</a>
                                         </div>
                                     </div>
@@ -101,7 +101,7 @@
                                     </div>
                                     <div class="flex items-center justify-between gap20 flex-grow">
                                         <div class="name">
-                                            <a href="product-list.html" class="body-text">Kristin
+                                            <a href="{{ route('admin.products') }}" class="body-text">Kristin
                                                 Watson</a>
                                         </div>
                                     </div>
@@ -115,7 +115,7 @@
                                     </div>
                                     <div class="flex items-center justify-between gap20 flex-grow">
                                         <div class="name">
-                                            <a href="product-list.html" class="body-text">Mega
+                                            <a href="{{ route('admin.products') }}" class="body-text">Mega
                                                 Pumpkin Bone</a>
                                         </div>
                                     </div>
@@ -129,7 +129,7 @@
                                     </div>
                                     <div class="flex items-center justify-between gap20 flex-grow">
                                         <div class="name">
-                                            <a href="product-list.html" class="body-text">Mega
+                                            <a href="{{ route('admin.products') }}" class="body-text">Mega
                                                 Pumpkin Bone</a>
                                         </div>
                                     </div>

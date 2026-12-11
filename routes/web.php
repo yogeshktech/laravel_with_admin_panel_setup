@@ -18,6 +18,12 @@ use App\Http\Controllers\Frontend\IndexController;
 use App\Http\Controllers\Frontend\CartController;
 use App\Http\Controllers\Frontend\ShopController;
 use App\Http\Controllers\Frontend\AccountController;
+use App\Http\Controllers\Frontend\AuthController;
+use App\Http\Controllers\Frontend\PaymentController;
+use App\Http\Controllers\Frontend\WishlistController;
+use App\Http\Controllers\Admin\PagesController;
+use App\Http\Controllers\Admin\EnquiryController;
+use App\Http\Controllers\Admin\SiteSettingController;
 
 
 // Public Admin Login Routes
@@ -39,6 +45,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Products
         Route::get('/products', [ProductsController::class, 'AllProducts'])->name('products');
         Route::get('/Add-products', [ProductsController::class, 'create'])->name('addproducts');
+        Route::post('/products/store', [ProductsController::class, 'ProductStore'])->name('products.store');
+        Route::get('/products/export', [ProductsController::class, 'ProductExport'])->name('products.export');
+        Route::get('/products/import-sample', [ProductsController::class, 'ProductSample'])->name('products.sample');
+        Route::post('/products/import', [ProductsController::class, 'ProductImport'])->name('products.import');
+        Route::get('/products/import/{id}/status', [ProductsController::class, 'ProductImportStatus'])->name('products.import.status');
+        Route::delete('/products/bulk-delete', [ProductsController::class, 'ProductBulkDelete'])->name('products.bulkdelete');
+        Route::get('/product/edit/{slug}', [ProductsController::class, 'ProductEdit'])->name('product.edit');
+        Route::put('/product/update/{slug}', [ProductsController::class, 'ProductUpdate'])->name('product.update');
+        Route::delete('/product/delete/{slug}', [ProductsController::class, 'ProductDelete'])->name('product.delete');
             
 
         // Brands
@@ -77,7 +92,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Orders
         Route::get('/orders', [OrdersController::class, 'AllOrders'])->name('orders');
-        Route::get('/orders/details', [OrdersController::class, 'OrdersDetails'])->name('orders.details');
+        Route::get('/orders/{id}', [OrdersController::class, 'OrdersDetails'])->whereNumber('id')->name('orders.details');
+        Route::put('/orders/{id}/status', [OrdersController::class, 'OrderStatus'])->name('orders.status');
+        Route::post('/orders/{id}/shiprocket', [OrdersController::class, 'OrderShiprocket'])->name('orders.shiprocket');
+        Route::post('/orders/{id}/track', [OrdersController::class, 'OrderTrack'])->name('orders.track');
             
 
         // Sliders
@@ -102,6 +120,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/users', [ProfileController::class, 'AllUsers'])->name('users');
             
 
+        // Site settings (logo, contact, social...), Pages, Enquiries
+        Route::get('/site-settings', [SiteSettingController::class, 'edit'])->name('site.settings');
+        Route::put('/site-settings', [SiteSettingController::class, 'update'])->name('site.settings.update');
+        Route::get('/pages', [PagesController::class, 'index'])->name('pages');
+        Route::get('/pages/create', [PagesController::class, 'create'])->name('pages.create');
+        Route::post('/pages', [PagesController::class, 'store'])->name('pages.store');
+        Route::get('/pages/{id}/edit', [PagesController::class, 'edit'])->name('pages.edit');
+        Route::put('/pages/{id}', [PagesController::class, 'update'])->name('pages.update');
+        Route::delete('/pages/{id}', [PagesController::class, 'destroy'])->name('pages.delete');
+        Route::get('/enquiries', [EnquiryController::class, 'index'])->name('enquiries');
+        Route::get('/enquiries/{id}', [EnquiryController::class, 'show'])->name('enquiries.show');
+        Route::delete('/enquiries/{id}', [EnquiryController::class, 'destroy'])->name('enquiries.delete');
+
         // Settings
         Route::get('/settings', [SettingController::class, 'Settings'])->name('settings');
         Route::put('/settings/profile', [SettingController::class, 'ProfileUpdate'])->name('settings.profile');
@@ -115,26 +146,61 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::get('/',[IndexController::class, 'index'])->name('index');
 Route::get('/about-us',[IndexController::class, 'Aboutus'])->name('about');
 Route::get('/contact-us',[IndexController::class, 'Contactus'])->name('contact');
+Route::post('/contact-us',[IndexController::class, 'ContactSubmit'])->middleware('throttle:5,1')->name('contact.submit');
+Route::get('/page/{slug}',[IndexController::class, 'showPage'])->name('page.show');
 Route::get('/cart',[CartController::class, 'allCart'])->name('cart');
 Route::get('/shop',[ShopController::class, 'allShop'])->name('shop');
-Route::get('/product-details',[ShopController::class, 'productDetails'])->name('details');
+Route::get('/category/{slug}',[ShopController::class, 'allShop'])->name('shop.category');
+Route::get('/brand/{slug}',[ShopController::class, 'allShop'])->name('shop.brand');
+Route::get('/product/{slug}',[ShopController::class, 'productDetails'])->name('product.details');
+Route::get('/product/{slug}/datasheet',[ShopController::class, 'datasheet'])->name('product.datasheet');
+Route::get('/product-details',[ShopController::class, 'oldDetails'])->name('details'); // purane links ke liye
 
 Route::get('/privacy-policy',[IndexController::class, 'PrivacyPolicy'])->name('privacy.policy');
 Route::get('/terms-conditions',[IndexController::class, 'TermsConditions'])->name('terms.conditions');
 
-// Cart / Checkout / Wishlist
-Route::get('/checkout',[CartController::class, 'checkout'])->name('checkout');
-Route::get('/order-confirmation',[CartController::class, 'orderConfirmation'])->name('order.confirmation');
-Route::get('/wishlist',[CartController::class, 'wishlist'])->name('wishlist');
+// Cart (login ke bina bhi chalta hai)
+Route::post('/cart/add',[CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/update',[CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/remove/{id}',[CartController::class, 'remove'])->name('cart.remove');
+Route::post('/buy-now',[CartController::class, 'buyNow'])->name('cart.buynow');
+Route::get('/check-pincode',[CartController::class, 'checkPincode'])->middleware('throttle:30,1')->name('pincode.check');
+Route::post('/wishlist/toggle',[WishlistController::class, 'toggle'])->name('wishlist.toggle');
+
+// Razorpay webhook (Razorpay ka server bhejta hai: CSRF bootstrap/app.php me band kiya hai)
+Route::post('/razorpay/webhook',[PaymentController::class, 'webhook'])->name('razorpay.webhook');
 
 // User Auth
-Route::get('/login',[AccountController::class, 'login'])->name('login');
-Route::get('/register',[AccountController::class, 'register'])->name('register');
+Route::middleware('guest')->group(function () {
+    Route::get('/login',[AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login',[AuthController::class, 'login'])->middleware('throttle:20,1')->name('login.submit');
+    Route::get('/register',[AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register',[AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.submit');
+});
 
-// User Account
-Route::get('/my-account',[AccountController::class, 'myAccount'])->name('my.account');
-Route::get('/account-address',[AccountController::class, 'accountAddress'])->name('account.address');
-Route::get('/account-details',[AccountController::class, 'accountDetails'])->name('account.details');
-Route::get('/account-orders',[AccountController::class, 'accountOrders'])->name('account.orders');
-Route::get('/account-orders-details',[AccountController::class, 'accountOrderDetails'])->name('account.orders.details');
-Route::get('/account-wishlist',[AccountController::class, 'accountWishlist'])->name('account.wishlist');
+Route::middleware('auth')->group(function () {
+    Route::post('/logout',[AuthController::class, 'logout'])->name('logout');
+
+    // Checkout + Payment
+    Route::get('/checkout',[CartController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout',[CartController::class, 'placeOrder'])->name('checkout.place');
+    Route::get('/payment/{number}',[PaymentController::class, 'show'])->name('payment.show');
+    Route::post('/payment/{number}/verify',[PaymentController::class, 'verify'])->name('payment.verify');
+    Route::post('/payment/{number}/failed',[PaymentController::class, 'failed'])->name('payment.failed');
+    Route::get('/order-confirmation/{number}',[CartController::class, 'orderConfirmation'])->name('order.confirmation');
+
+    // User Account
+    Route::get('/my-account',[AccountController::class, 'myAccount'])->name('my.account');
+    Route::get('/account-address',[AccountController::class, 'accountAddress'])->name('account.address');
+    Route::post('/account-address',[AccountController::class, 'addressStore'])->name('account.address.store');
+    Route::post('/account-address/{id}/default',[AccountController::class, 'addressDefault'])->name('account.address.default');
+    Route::delete('/account-address/{id}',[AccountController::class, 'addressDelete'])->name('account.address.delete');
+    Route::get('/account-details',[AccountController::class, 'accountDetails'])->name('account.details');
+    Route::put('/account-details',[AccountController::class, 'updateDetails'])->name('account.details.update');
+    Route::put('/account-password',[AccountController::class, 'updatePassword'])->name('account.password.update');
+    Route::get('/account-orders',[AccountController::class, 'accountOrders'])->name('account.orders');
+    Route::get('/account-orders/{number}',[AccountController::class, 'accountOrderDetails'])->name('account.orders.details');
+    Route::post('/account-orders/{number}/track',[AccountController::class, 'trackOrder'])->name('account.orders.track');
+    Route::get('/wishlist',[WishlistController::class, 'index'])->name('wishlist');
+    Route::get('/account-wishlist',[WishlistController::class, 'account'])->name('account.wishlist');
+});

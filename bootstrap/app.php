@@ -17,7 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
 
-       
+        // Razorpay ka server webhook bhejta hai, uske paas CSRF token nahi hota (signature se verify hota hai)
+        $middleware->validateCsrfTokens(except: ['razorpay/webhook']);
+
+        // Login wale user ko /login, /register pe jaane se rokna (guest middleware)
+        $middleware->redirectUsersTo(fn () => route('my.account'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
